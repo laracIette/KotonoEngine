@@ -1,6 +1,19 @@
 cmake_minimum_required(VERSION 4.2)
 project(KotonoIO LANGUAGES C CXX)
 
+################
+include(FetchContent)
+
+FetchContent_Declare(
+    nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG        v3.12.0
+    GIT_SHALLOW    TRUE
+)
+
+FetchContent_MakeAvailable(nlohmann_json)
+################
+
 add_library(KotonoIO STATIC)
 
 target_compile_features(KotonoIO PUBLIC cxx_std_23)
@@ -29,10 +42,10 @@ target_sources(KotonoIO
 )
 
 target_include_directories(KotonoIO
-    PUBLIC "${ENGINE_PATH}/Source/ThirdParty/nlohmann/include"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private"
 )
 
 target_link_libraries(KotonoIO PUBLIC
+    nlohmann_json::nlohmann_json
     KotonoCommon
 )
