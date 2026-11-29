@@ -1,6 +1,19 @@
 cmake_minimum_required(VERSION 4.2)
 project(KotonoMath LANGUAGES C CXX)
 
+################
+include(FetchContent)
+
+FetchContent_Declare(
+  glm
+  GIT_REPOSITORY https://github.com/g-truc/glm.git
+  GIT_TAG 1.0.3
+  GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(glm)
+################
+
 add_library(KotonoMath STATIC)
 
 target_compile_features(KotonoMath PUBLIC cxx_std_23)
@@ -31,6 +44,9 @@ target_sources(KotonoMath
 )
 
 target_include_directories(KotonoMath
-    PUBLIC "${ENGINE_PATH}/Source/ThirdParty/glm/include"
     PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/Private"
+)
+
+target_link_libraries(KotonoMath PUBLIC
+    glm::glm
 )
