@@ -1,8 +1,9 @@
 #include "Interface/Interface.h"
 
 #include "InterfaceRoot/InterfaceRoot.h"
+#include "Macros/Log.h"
+
 #include <glm/gtx/string_cast.hpp>
-#include <Logging/log.h>
 
 UInterface::UInterface() 
 	: deltaTime_{ 0.0f }
@@ -150,29 +151,23 @@ void UInterface::UpdateFocusedWidgets(glm::vec2 const& cursorPosition)
 
 	for (auto const& widget : focusedWidgets_)
 	{
-		if (!widget)
-		{
-			Log(Warning, "widget is null");
-			continue;
-		}
-		
-		if (!newFocusedWidgets.Contains(widget))
-		{
-			widget->SetUnfocused();
-		}
+	    if (Ensure(widget, Warning, "widget is null"))
+	    {
+	        if (!newFocusedWidgets.Contains(widget))
+	        {
+	            widget->SetUnfocused();
+	        }
+	    }
 	}
 
 	for (auto const& widget : newFocusedWidgets)
 	{
-		if (!widget)
-		{
-			Log(Warning, "widget is null");
-			continue;
-		}
-		
-		if (!focusedWidgets_.Contains(widget))
-		{
-			widget->SetFocused();
+	    if (Ensure(widget, Warning, "widget is null"))
+	    {
+		    if (!focusedWidgets_.Contains(widget))
+		    {
+			    widget->SetFocused();
+		    }
 		}
 	}
 
@@ -183,30 +178,24 @@ void UInterface::UpdateActiveWidgets()
 {
 	for (auto const& widget : activeWidgets_)
 	{
-		if (!widget)
-		{
-			Log(Warning, "widget is null");
-			continue;
-		}
-			
-		if (!focusedWidgets_.Contains(widget))
-		{
-			widget->SetInactive();
-		}
+	    if (Ensure(widget, Warning, "widget is null"))
+	    {
+	        if (!focusedWidgets_.Contains(widget))
+	        {
+	            widget->SetInactive();
+	        }
+	    }
 	}
 
 	for (auto const& widget : focusedWidgets_)
 	{
-		if (!widget)
-		{
-			Log(Warning, "widget is null");
-			continue;
-		}
-		
-		if (!activeWidgets_.Contains(widget))
-		{
-			widget->SetActive();
-		}
+	    if (Ensure(widget, Warning, "widget is null"))
+	    {
+	        if (!activeWidgets_.Contains(widget))
+	        {
+	            widget->SetActive();
+	        }
+	    }
 	}
 	
 	activeWidgets_ = focusedWidgets_;

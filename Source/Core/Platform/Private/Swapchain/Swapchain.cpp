@@ -3,7 +3,7 @@
 #include "Containers/Array.h"
 #include "Containers/Span.h"
 #include "Device/Device.h"
-#include "Logging/log.h"
+#include "Macros/Log.h"
 #include "Surface/Surface.h"
 #include "vk_utils/vk_utils.h"
 

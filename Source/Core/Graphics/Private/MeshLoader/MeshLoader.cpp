@@ -1,9 +1,10 @@
 #include "MeshLoader/MeshLoader.h"
 
+#include "Macros/Check.h"
+
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <assimp/scene.h>
-#include <check.h>
 
 UMap<UPath, UMeshData> SMeshLoader::meshDatas_{};
 
@@ -27,7 +28,7 @@ auto SMeshLoader::Load(UPath const& path) -> UMeshData
 		| aiProcess_GenSmoothNormals
 	) };
 
-	Check(Throw, scene && scene->HasMeshes(), "failed to load model: {0}", path.ToString());
+	Check(scene && scene->HasMeshes(), Throw, "failed to load model: {0}", path.ToString());
 
 	UMap<UVertex, u32> uniqueVertices{};
 

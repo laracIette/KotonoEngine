@@ -27,10 +27,8 @@ public:
 	auto GetRayIntersects(glm::vec3 const& start, glm::vec3 const& direction) const -> b8 override;
 
 private:
-	// temp
+	// Temp
 	void Spin(f32 deltaTime);
-	void SetMobilityStatic();
-	void SetMobilityDynamic();
 
 private:
 	SERIALIZE WritableProperty(UPath, shader_, Shader);

@@ -60,7 +60,7 @@ void WObjectPropertiesWindow::OnRemoved()
 
 void WObjectPropertiesWindow::OnSelectedObjectsUpdated(USpan<UObjectPtr<KSceneObject> const> sceneObjects)
 {
-    Check(Throw, objectPropertiesSocket_, "objectPropertiesSocket_ is null");
+    Check(objectPropertiesSocket_, Throw, "objectPropertiesSocket_ is null");
 
     UObjectPtr const newObjectProperties{ UCreate<WObjectProperties>{}(sceneObjects) };
     objectPropertiesSocket_->SetChild(newObjectProperties);

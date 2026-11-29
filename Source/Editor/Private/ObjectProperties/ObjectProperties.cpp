@@ -76,7 +76,7 @@ auto WObjectProperties::Build() -> WidgetPtr
     //}
 
     UObjectPtr const sceneObject{ sceneObjects_.Last() };
-    Check(Throw, sceneObject, "sceneObject is null");
+    Check(sceneObject, Throw, "sceneObject is null");
 
     return (
         UCreate<WColumn>{}()

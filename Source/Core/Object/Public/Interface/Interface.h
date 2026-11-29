@@ -4,7 +4,7 @@
 #include "Containers/List.h"
 #include "Containers/Set.h"
 #include "Containers/Span.h"
-#include "properties.h"
+#include "Macros/Properties.h"
 
 #include <glm/ext/vector_uint2.hpp>
 #include <glm/fwd.hpp>

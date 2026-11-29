@@ -4,11 +4,13 @@
 
 #include "Ptr/ObjectPtr.h"
 
-#include "check.h"
 #include "Guid/Guid.h"
 #include "Event/Event.h"
+#include "Macros/Check.h"
+#include "Macros/Log.h"
+#include "Macros/Ensure.h"
+#include "Macros/Properties.h"
 #include "Path/Path.h"
-#include "properties.h"
 #include "serialize_base/serialize_base.h"
 
 #include <concepts>
@@ -100,9 +102,9 @@ struct _MemberAction
 template <std::derived_from<KObject> T, typename MemFn, typename... Args>
 	requires std::is_member_function_pointer_v<MemFn>
 		&& (std::is_invocable_v<MemFn, T*, Args...> || std::is_invocable_v<MemFn, T*>)
-UObjectPtr<T> const& operator|(UObjectPtr<T> const& object, _MemberAction<MemFn, Args...> const& action)
+auto operator|(UObjectPtr<T> const& object, _MemberAction<MemFn, Args...> const& action) -> UObjectPtr<T> const&
 {
-	Check(Abort, object, "object is null!");
+	Check(object, Abort, "object is null!");
 	action.Apply(object.Get());
 	return object;
 }
@@ -134,7 +136,7 @@ public:
 
 	template <typename ...Args>
 		requires std::constructible_from<T, Args...>
-	UObjectPtr<T> operator()(Args&&... args) const
+	auto operator()(Args&&... args) const -> UObjectPtr<T>
 	{
 		T* object{ new T{ std::forward<Args>(args)... } };
 		object->type_ = object->GetTypeName();

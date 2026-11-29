@@ -1,8 +1,8 @@
 #include "SceneObject/SceneObject.h"
 
+#include "Macros/Log.h"
 #include "Scene/Scene.h"
 #include "SceneComponent/SceneComponent.h"
-#include <Logging/log.h>
 
 KSceneObject::KSceneObject()
 	: isInit_{ false }
@@ -21,8 +21,8 @@ KSceneObject::~KSceneObject()
 	
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent)
-		{
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
 			sceneComponent->owner_ = nullptr;
 			Delete(sceneComponent);
 		}
@@ -39,14 +39,9 @@ void KSceneObject::Update(f32 deltaTime)
 {
 }
 
-UScene* KSceneObject::GetScene() const
+auto KSceneObject::GetRootComponent() const -> UObjectPtr<KSceneComponent>
 {
-	return scene_;
-}
-
-UObjectPtr<KSceneComponent> KSceneObject::GetRootComponent() const
-{
-	return sceneComponents_.IsEmpty() ? nullptr : sceneComponents_[0];
+	return sceneComponents_.IsEmpty() ? nullptr : sceneComponents_.First();
 }
 
 void KSceneObject::SetParent(UObjectPtr<KSceneObject> const& parent, ECoordinateSpace keepTransform)
@@ -56,73 +51,64 @@ void KSceneObject::SetParent(UObjectPtr<KSceneObject> const& parent, ECoordinate
 		return;
 	}
 
-	if (parent == Ptr())
+	if (Ensure(parent != Ptr(), Warning, "can't set the parent of {0} to itself", GetName()))
 	{
-		Log(Warning, "couldn't set the parent of {0} to itself", GetName());
-		return;
-	}
+	    if (parent_)
+	    {
+	        parent_->children_.Remove(Ptr());
+	    }
 
-	if (parent_)
-	{
-		parent_->children_.Remove(Ptr());
-	}
+	    parent_ = parent;
 
-	parent_ = parent;
+	    if (parent_)
+	    {
+	        parent_->children_.Add(Ptr());
+	    }
 
-	if (parent_)
-	{
-		parent_->children_.Add(Ptr());
-	}
-
-	if (UObjectPtr const rootComponent{ GetRootComponent() })
-	{
-		rootComponent->SetParent(parent_ ? parent_->GetRootComponent() : nullptr, keepTransform);
+	    if (UObjectPtr const rootComponent{ GetRootComponent() })
+	    {
+	        rootComponent->SetParent(parent_ ? parent_->GetRootComponent() : nullptr, keepTransform);
+	    }
 	}
 }
 
 void KSceneObject::AddComponent(UObjectPtr<KSceneComponent> const& component)
 {
-	if (!component)
+	if (Ensure(component, Warning, "can't add a null scene component"))
 	{
-		Log(Info, "can't add a null scene component");
-		return;
-	}
+	    if (UObjectPtr const rootComponent{ GetRootComponent() })
+	    {
+	        component->SetParent(rootComponent, ECoordinateSpace::Relative);
+	    }
+	    else // component becomes root
+	    {
+	        component->owner_ = Ptr();
+	    }
+	    sceneComponents_.Add(component);
 
-	if (UObjectPtr const rootComponent{ GetRootComponent() })
-	{
-		component->SetParent(rootComponent, ECoordinateSpace::Relative);
-	}
-	else // component becomes root
-	{
-		component->owner_ = Ptr();
-	}
-	sceneComponents_.Add(component);
-
-	for (auto& child : component->children_)
-	{
-		if (child)
-		{
-			child->owner_ = Ptr();
-		}
+	    for (auto const& child : component->children_)
+	    {
+	        if (Ensure(child, Error, "child is null"))
+	        {
+	            child->owner_ = Ptr();
+	        }
+	    }
 	}
 }
 
 void KSceneObject::RemoveComponent(UObjectPtr<KSceneComponent> const& component)
 {
-	if (!component)
+	if (Ensure(component, Warning, "can't remove a null scene component"))
 	{
-		Log(Info, "can't remove a null scene component");
-		return;
-	}
+	    sceneComponents_.Remove(component);
 
-	sceneComponents_.Remove(component);
-
-	for (auto const& sceneComponent : sceneComponents_)
-	{
-		if (sceneComponent->GetParent() == component)
-		{
-			sceneComponent->SetParent(component->GetParent(), ECoordinateSpace::Relative);
-		}
+	    for (auto const& sceneComponent : sceneComponents_)
+	    {
+	        if (sceneComponent->GetParent() == component)
+	        {
+	            sceneComponent->SetParent(component->GetParent(), ECoordinateSpace::Relative);
+	        }
+	    }
 	}
 }
 
@@ -132,16 +118,16 @@ void KSceneObject::Deserialize()
 
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent)
-		{
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
 			sceneComponent->owner_ = Ptr();
 		}
 	}
 
 	for (auto const& sceneObject : children_)
 	{
-		if (sceneObject)
-		{
+	    if (Ensure(sceneObject, Throw, "sceneObject is null"))
+	    {
 			sceneObject->parent_ = Ptr();
 		}
 	}
@@ -151,8 +137,8 @@ void KSceneObject::Spawn()
 {
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent)
-		{
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
 			sceneComponent->Spawn();
 		}
 	}
@@ -162,8 +148,8 @@ void KSceneObject::Despawn()
 {
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent)
-		{
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
 			sceneComponent->Despawn();
 		}
 	}
@@ -173,8 +159,8 @@ void KSceneObject::PopulateRenderGraph(USceneRenderGraph& sceneRenderGraph, ESce
 {
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent)
-		{
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
 			sceneComponent->PopulateRenderGraph(sceneRenderGraph, visibility);
 		}
 	}
@@ -184,15 +170,12 @@ auto KSceneObject::GetRayIntersectSceneComponent(glm::vec3 const& start, glm::ve
 {
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (!sceneComponent)
+		if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
 		{
-			Log(Warning, "sceneComponent is null");
-			continue;
-		}
-		
-		if (sceneComponent->GetRayIntersects(start, direction))
-		{
-			return sceneComponent;
+		    if (sceneComponent->GetRayIntersects(start, direction))
+		    {
+		        return sceneComponent;
+		    }
 		}
 	}
 	
@@ -203,11 +186,14 @@ void KSceneObject::InitSceneComponents()
 {
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent && !sceneComponent->isInit_)
-		{
-			sceneComponent->Init();
-			sceneComponent->isInit_ = true;
-		}
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
+	        if (!sceneComponent->isInit_)
+	        {
+	            sceneComponent->Init();
+	            sceneComponent->isInit_ = true;
+	        }
+	    }
 	}
 }
 
@@ -215,10 +201,13 @@ void KSceneObject::UpdateSceneComponents(f32 deltaTime)
 {
 	for (auto const& sceneComponent : sceneComponents_)
 	{
-		if (sceneComponent->GetCanUpdate())
-		{
-			sceneComponent->Update(deltaTime);
-		}
+	    if (Ensure(sceneComponent, Throw, "sceneComponent is null"))
+	    {
+	        if (sceneComponent->GetCanUpdate())
+	        {
+	            sceneComponent->Update(deltaTime);
+	        }
+	    }
 	}
 }
 

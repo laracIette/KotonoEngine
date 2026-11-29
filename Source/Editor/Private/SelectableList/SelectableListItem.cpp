@@ -66,7 +66,7 @@ auto WSelectableListItem::Build() -> WidgetPtr
 
 void WSelectableListItem::SetChild(WidgetPtr const& widget) const
 {
-    Check(Throw, socket_, "socket_ is null");
+    Check(socket_, Throw, "socket_ is null");
     Delete(socket_->GetChild());
 	socket_->SetChild(widget);
 }

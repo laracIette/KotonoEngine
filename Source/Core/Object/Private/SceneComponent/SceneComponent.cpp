@@ -1,9 +1,10 @@
 #include "SceneComponent/SceneComponent.h"
 
 #include "SceneObject/SceneObject.h"
+#include "Macros/Log.h"
+#include "math_utils/math_utils.h"
+
 #include <glm/gtc/quaternion.hpp>
-#include <Logging/log.h>
-#include <math_utils/math_utils.h>
 #include <stdexcept>
 
 KSceneComponent::KSceneComponent()
@@ -38,7 +39,7 @@ void KSceneComponent::Update(f32 deltaTime)
 
 auto KSceneComponent::GetScene() const -> UScene*
 {
-    Check(Abort, GetOwner(), "Owner is null!");
+    Check(GetOwner(), Abort, "Owner is null!");
     return GetOwner()->GetScene();
 }
 
@@ -69,61 +70,61 @@ void KSceneComponent::SetMobility(EMobility mobility)
     mobility_ = mobility;
 }
 
-auto KSceneComponent::GetWorldPosition() const -> glm::vec3
+auto KSceneComponent::GetAbsolutePosition() const -> glm::vec3
 {
     if (parent_)
     {
-        return parent_->GetWorldPosition() + parent_->GetWorldRotation() * (parent_->GetWorldScale() * GetRelativePosition());
+        return parent_->GetAbsolutePosition() + parent_->GetAbsoluteRotation() * (parent_->GetAbsoluteScale() * GetRelativePosition());
     }
     return GetRelativePosition();
 }
 
-auto KSceneComponent::GetWorldRotation() const -> glm::quat
+auto KSceneComponent::GetAbsoluteRotation() const -> glm::quat
 {
     if (parent_)
     {
-        return glm::normalize(parent_->GetWorldRotation() * GetRelativeRotation());
+        return glm::normalize(parent_->GetAbsoluteRotation() * GetRelativeRotation());
     }
     return GetRelativeRotation();
 }
 
-auto KSceneComponent::GetWorldScale() const -> glm::vec3
+auto KSceneComponent::GetAbsoluteScale() const -> glm::vec3
 {
     if (parent_)
     {
-        return parent_->GetWorldScale() * GetRelativeScale();
+        return parent_->GetAbsoluteScale() * GetRelativeScale();
     }
     return GetRelativeScale();
 }
 
 auto KSceneComponent::RightVector() const -> glm::vec3
 {
-    return GetWorldRotation() * WorldRightVector;
+    return GetAbsoluteRotation() * WorldRightVector;
 }
 
 auto KSceneComponent::UpVector() const -> glm::vec3
 {
-    return GetWorldRotation() * WorldUpVector;
+    return GetAbsoluteRotation() * WorldUpVector;
 }
 
 auto KSceneComponent::ForwardVector() const -> glm::vec3
 {
-    return GetWorldRotation() * WorldForwardVector;
+    return GetAbsoluteRotation() * WorldForwardVector;
 }
 
 auto KSceneComponent::TranslationMatrix() const -> glm::mat4
 {
-    return glm::translate(glm::identity<glm::mat4>(), GetWorldPosition());
+    return glm::translate(glm::identity<glm::mat4>(), GetAbsolutePosition());
 }
 
 auto KSceneComponent::RotationMatrix() const -> glm::mat4
 {
-    return glm::mat4_cast(GetWorldRotation());
+    return glm::mat4_cast(GetAbsoluteRotation());
 }
 
 auto KSceneComponent::ScaleMatrix() const -> glm::mat4
 {
-    return glm::scale(glm::identity<glm::mat4>(), GetWorldScale());
+    return glm::scale(glm::identity<glm::mat4>(), GetAbsoluteScale());
 }
 
 auto KSceneComponent::ModelMatrix() const -> glm::mat4
@@ -143,130 +144,100 @@ void KSceneComponent::SetParent(UObjectPtr<KSceneComponent> const& parent, ECoor
 		return;
 	}
 	
-	if (parent == Ptr())
+	if (Ensure(parent != Ptr(), Warning, "can't set the parent of {0} to itself", GetName()))
 	{
-		Log(Warning, "can't set the parent of {0} to itself", GetName());
-		return;
+	    if (Ensure(CanSetTransform(), Warning, "can't set the parent of {0}, it's not transformable", GetName()))
+	    {
+	        if (parent_)
+	        {
+	            parent_->RemoveChild(Ptr());
+	        }
+
+	        switch (keepTransform)
+	        {
+	        case ECoordinateSpace::Relative:
+	        {
+	            parent_ = parent;
+	            break;
+	        }
+	        case ECoordinateSpace::Absolute:
+	        {
+	            const auto position{ GetAbsolutePosition() };
+	            const auto rotation{ GetAbsoluteRotation() };
+	            const auto scale{ GetAbsoluteScale() };
+
+	            parent_ = parent;
+
+	            SetAbsolutePosition(position);
+	            SetAbsoluteRotation(rotation);
+	            SetAbsoluteScale(scale);
+
+	            break;
+	        }
+	        }
+
+	        if (parent_)
+	        {
+	            parent_->AddChild(Ptr());
+	        }
+
+	        owner_ = parent_ ? parent_->owner_ : nullptr;
+	    }
 	}
-	
-	if (!CanSetTransform())
-	{
-		Log(Warning, "can't set the parent of {0}, it's not transformable", GetName());
-		return;
-	}
-
-    if (parent_)
-    {
-        parent_->RemoveChild(Ptr());
-    }
-
-    switch (keepTransform)
-    {
-    case ECoordinateSpace::Relative:
-    {
-        parent_ = parent;
-        break;
-    }
-    case ECoordinateSpace::World:
-    {
-        const auto position{ GetWorldPosition() };
-        const auto rotation{ GetWorldRotation() };
-        const auto scale{ GetWorldScale() };
-        parent_ = parent;
-        SetWorldPosition(position);
-        SetWorldRotation(rotation);
-        SetWorldScale(scale);
-        break;
-    }
-    }
-
-    if (parent_)
-    {
-        parent_->AddChild(Ptr());
-    }
-
-    owner_ = parent_ ? parent_->owner_ : nullptr;
 }
 
 void KSceneComponent::SetRelativePosition(glm::vec3 const& relativePosition)
 {
-	if (!CanSetTransform())
-	{
-		Log(Warning, "can't set the position of {0}, it's not transformable", GetName());
-		return;
-	}
-
-    if (transform_.position == relativePosition)
+    if (Ensure(CanSetTransform(), Warning, "can't set the parent of {0}, it's not transformable", GetName()))
     {
-        return;
+        transform_.position = relativePosition;
     }
-
-    transform_.position = relativePosition;
-    eventTransformUpdated_.Broadcast();
 }
 
 void KSceneComponent::SetRelativeRotation(glm::quat const& relativeRotation)
 {
-	if (!CanSetTransform())
-	{
-		Log(Warning, "can't set the rotation of {0}, it's not transformable", GetName());
-		return;
-	}
-
-    if (transform_.rotation == relativeRotation)
+    if (Ensure(CanSetTransform(), Warning, "can't set the parent of {0}, it's not transformable", GetName()))
     {
-        return;
+        transform_.rotation = glm::normalize(relativeRotation);
     }
-
-    transform_.rotation = glm::normalize(relativeRotation);
-    eventTransformUpdated_.Broadcast();
 }
 
 void KSceneComponent::SetRelativeScale(glm::vec3 const& relativeScale)
 {
-	if (!CanSetTransform())
-	{
-		Log(Warning, "can't set the scale of {0}, it's not transformable", GetName());
-		return;
-	}
-
-    if (transform_.scale == relativeScale)
+    if (Ensure(CanSetTransform(), Warning, "can't set the parent of {0}, it's not transformable", GetName()))
     {
-        return;
+        transform_.scale = relativeScale;
     }
-
-    transform_.scale = relativeScale;
-    eventTransformUpdated_.Broadcast();
 }
 
-void KSceneComponent::SetWorldPosition(glm::vec3 const& worldPosition)
+void KSceneComponent::SetAbsolutePosition(glm::vec3 const& absolutePosition)
 {
     if (parent_)
     {
-        SetRelativePosition(worldPosition - parent_->GetWorldPosition());
+        SetRelativePosition(absolutePosition - parent_->GetAbsolutePosition());
         return;
     }
-    SetRelativePosition(worldPosition);
+    SetRelativePosition(absolutePosition);
 }
 
-void KSceneComponent::SetWorldRotation(glm::quat const& worldRotation)
+void KSceneComponent::SetAbsoluteRotation(glm::quat const& absoluteRotation)
 {
     if (parent_)
     {
-        SetRelativeRotation(glm::inverse(parent_->GetWorldRotation()) * worldRotation);
+        SetRelativeRotation(glm::inverse(parent_->GetAbsoluteRotation()) * absoluteRotation);
         return;
     }
-    SetRelativeRotation(worldRotation);
+    SetRelativeRotation(absoluteRotation);
 }
 
-void KSceneComponent::SetWorldScale(glm::vec3 const& worldScale)
+void KSceneComponent::SetAbsoluteScale(glm::vec3 const& absoluteScale)
 {
     if (parent_)
     {
-        SetRelativeScale(worldScale / parent_->GetWorldScale());
+        SetRelativeScale(absoluteScale / parent_->GetAbsoluteScale());
         return;
     }
-    SetRelativeScale(worldScale);
+    SetRelativeScale(absoluteScale);
 }
 
 void KSceneComponent::Translate(glm::vec3 const& offset)
@@ -286,12 +257,12 @@ void KSceneComponent::Scale(glm::vec3 const& scale)
 
 auto KSceneComponent::GetDirection(UObjectPtr<KSceneComponent const> const& target) const -> glm::vec3
 {
-    return target->GetWorldPosition() - GetWorldPosition();
+    return target->GetAbsolutePosition() - GetAbsolutePosition();
 }
 
 auto KSceneComponent::GetDistance(UObjectPtr<KSceneComponent const> const& other) const -> f32
 {
-    return glm::distance(GetWorldPosition(), other->GetWorldPosition());
+    return glm::distance(GetAbsolutePosition(), other->GetAbsolutePosition());
 }
 
 void KSceneComponent::Deserialize()
@@ -303,7 +274,6 @@ void KSceneComponent::Deserialize()
         if (sceneComponent)
         {
             sceneComponent->parent_ = Ptr();
-            eventTransformUpdated_.AddListener(&sceneComponent->GetEventTransformUpdated(), &UEvent<>::Broadcast<>);
         }
     }
 }
@@ -327,26 +297,18 @@ auto KSceneComponent::GetRayIntersects(glm::vec3 const& start, glm::vec3 const& 
 
 void KSceneComponent::AddChild(UObjectPtr<KSceneComponent> const& component)
 {
-	if (!component)
-	{
-		Log(Warning, "can't add a null scene component");
-		return;
-	}
-
-    children_.Add(component);
-    eventTransformUpdated_.AddListener(&component->GetEventTransformUpdated(), &UEvent<>::Broadcast<>);
+    if (Ensure(component, Warning, "can't add a null scene component"))
+    {
+        children_.Add(component);
+    }
 }
 
 void KSceneComponent::RemoveChild(UObjectPtr<KSceneComponent> const& component)
 {
-	if (!component)
-	{
-		Log(Warning, "can't remove a null scene component");
-		return;
-	}
-
-    children_.Remove(component);
-    eventTransformUpdated_.RemoveListener(&component->GetEventTransformUpdated(), &UEvent<>::Broadcast<>);
+    if (Ensure(component, Warning, "can't remove a null scene component"))
+    {
+        children_.Remove(component);
+    }
 }
 
 #include "SceneComponent.generated.inl"

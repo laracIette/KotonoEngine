@@ -1,6 +1,7 @@
 #include "Path/Path.h"
 
-#include "check.h"
+#include "Macros/Check.h"
+
 #include <algorithm>
 #include <ranges>
 
@@ -122,7 +123,7 @@ void UPath::Remove() const
 	std::error_code error;
 	remove_all(ToPath(), error);
 	
-	Check(Error, !error, "an error occured while removing a path: {0}", error.message());
+	Check(!error, Error, "an error occurred while removing a path: {0}", error.message());
 }
 
 auto UPath::operator/(std::string_view string) const -> UPath

@@ -11,7 +11,6 @@ set(KCOMMON_PUBLIC_HEADERS
     "Public/Average.h"
     "Public/Bindable.h"
     "Public/Cached.h"
-    "Public/check.h"
     "Public/Clamped.h"
     "Public/conversion_utils.h"
     "Public/enum_utils.h"
@@ -19,7 +18,6 @@ set(KCOMMON_PUBLIC_HEADERS
     "Public/hash_utils.h"
     "Public/macro_utils.h"
     "Public/Notify.h"
-    "Public/properties.h"
     "Public/type_traits.h"
     "Public/types.h"
     "Public/Asset/Asset.h"
@@ -33,7 +31,10 @@ set(KCOMMON_PUBLIC_HEADERS
     "Public/Containers/Span.h"
     "Public/Event/Delegate.h"
     "Public/Event/Event.h"
-    "Public/Logging/log.h"
+    "Public/Macros/Check.h"
+    "Public/Macros/Ensure.h"
+    "Public/Macros/Log.h"
+    "Public/Macros/Properties.h"
     "Public/Path/Path.h"
 )
 set(KCOMMON_SOURCES

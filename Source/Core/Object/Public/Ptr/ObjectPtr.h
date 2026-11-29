@@ -30,6 +30,7 @@ private:
 	
 public:
 	using UPtr<TPtr, KObjectBase>::UPtr;
+	using UPtr<TPtr, KObjectBase>::operator=;
 };
 
 template <class TPtr>

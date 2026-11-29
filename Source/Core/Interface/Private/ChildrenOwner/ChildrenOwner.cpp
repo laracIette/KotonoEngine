@@ -7,9 +7,7 @@ WChildrenOwner::~WChildrenOwner()
 {
 	for (auto const& child : children_)
 	{		
-		Check(Warning, child, "child is null!");
-		
-		if (child)
+		if (Ensure(child, Warning, "child is null!"))
 		{
 			child->SetParent(nullptr);
 			Delete(child);
@@ -23,9 +21,7 @@ void WChildrenOwner::Remove()
 
 	for (auto const& child : children_)
 	{
-		Check(Warning, child, "child is null!");
-		
-		if (child)
+		if (Ensure(child, Warning, "child is null!"))
 		{
 			child->Remove();
 		}
@@ -34,40 +30,35 @@ void WChildrenOwner::Remove()
 
 void WChildrenOwner::Disown(WidgetPtr const& widget)
 {
-	if (!widget)
-	{
-		Log(Warning, "widget is null");
-		return;
-	}
+    // Debug only check, doesn't change the behavior because children_ can never contain Ptr()
+    Check(widget != Ptr(), Warning, "widget is Ptr()");
 
-	auto const it{ children_.Find(widget) };
-	if (!children_.IsValidIterator(it))
+	if (Ensure(widget, Warning, "widget is null"))
 	{
-		Log(Warning, "widget not found in children_");
-		return;
-	}
-	
-	SetState([this, widget, it]() {
-		children_.Remove(it);
-		widget->SetParent(nullptr);
-	});
+	    auto const it{ children_.Find(widget) };
 
-	OnWidgetDisowned(widget);
+	    if (Ensure(children_.IsValidIterator(it), Warning, "widget not found in children_"))
+	    {
+	        SetState([this, widget, it]() {
+                children_.Remove(it);
+                widget->SetParent(nullptr);
+            });
+
+	        OnWidgetDisowned(widget);
+	    }
+	}
 }
 
 void WChildrenOwner::PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint) const
 {
 	for (auto const& child : children_)
 	{
-		if (!child)
+		if (Ensure(child, Throw, "child is null"))
 		{
-			Log(Warning, "child is null!");
-			continue;
-		}
-		
-		if (child->GetIsDisplayed() && GetIsContentVisible() && (Tint != Colors::Transparent))
-		{
-			child->PopulateRenderGraph(interfaceRenderGraph, tint * Tint);
+		    if (child->GetIsDisplayed() && GetIsContentVisible() && (Tint != Colors::Transparent))
+		    {
+			    child->PopulateRenderGraph(interfaceRenderGraph, tint * Tint);
+		    }
 		}
 	}
 }
@@ -78,16 +69,13 @@ void WChildrenOwner::PopulateFocusTree(WidgetSet& widgets, glm::vec2 const& curs
 
 	for (auto const& child : children_)
 	{		
-		if (!child)
-		{
-			Log(Warning, "child is null!");
-			continue;
-		}
-		
-		if (child->GetIsDisplayed())
-		{
-			child->PopulateFocusTree(widgets, cursorPosition);
-		}
+	    if (Ensure(child, Throw, "child is null"))
+	    {
+	        if (child->GetIsDisplayed())
+	        {
+	            child->PopulateFocusTree(widgets, cursorPosition);
+	        }
+	    }
 	}
 }
 
@@ -100,12 +88,10 @@ void WChildrenOwner::Refresh()
 
 	for (auto const& child : children_)
 	{
-		Check(Warning, child, "child is null!");
-		
-		if (child)
-		{
-			child->Refresh();
-		}
+	    if (Ensure(child, Throw, "child is null"))
+	    {
+	        child->Refresh();
+	    }
 	}
 }
 
@@ -113,12 +99,10 @@ void WChildrenOwner::CacheBuild()
 {
 	for (auto const& child : children_)
 	{
-		Check(Warning, child, "child is null!");
-		
-		if (child)
-		{
-			child->CacheBuild();
-		}
+	    if (Ensure(child, Throw, "child is null"))
+	    {
+	        child->CacheBuild();
+	    }
 	}
 }
 
@@ -127,22 +111,18 @@ void WChildrenOwner::SetChildren(WidgetSet const& widgets)
 	SetState([this, widgets]() {
 		for (auto const& child : children_)
 		{
-			Check(Warning, child, "child is null!");
-		
-			if (child)
-			{
-				child->SetParent(nullptr);
-			}
+		    if (Ensure(child, Throw, "child is null"))
+		    {
+                child->SetParent(nullptr);
+		    }
 		}
 
 		for (auto const& child : widgets)
 		{
-			Check(Warning, child, "child is null!");
-		
-			if (child)
-			{
-				child->SetParent(Ptr());
-			}
+		    if (Ensure(child, Throw, "child is null"))
+		    {
+                child->SetParent(Ptr());
+		    }
 		}
 		
 		children_ = widgets;
@@ -151,30 +131,24 @@ void WChildrenOwner::SetChildren(WidgetSet const& widgets)
 
 void WChildrenOwner::AddChild(WidgetPtr const& widget)
 {
-	if (!widget)
+	if (Ensure(widget, Warning, "widget is null"))
 	{
-	    Log(Warning, "widget is null");
-		return;
+	    SetState([this, widget]() {
+            widget->SetParent(Ptr());
+            children_.Add(widget);
+        });
 	}
-
-	SetState([this, widget]() {
-		widget->SetParent(Ptr());
-		children_.Add(widget);
-	});
 }
 
 void WChildrenOwner::RemoveChild(WidgetPtr const& widget)
 {
-	if (!widget)
-	{
-	    Log(Warning, "widget is null");
-		return;
-	}
-
-	SetState([this, widget]() {
-		widget->SetParent(nullptr);
-		children_.Remove(widget);
-	});
+    if (Ensure(widget, Warning, "widget is null"))
+    {
+        SetState([this, widget]() {
+            widget->SetParent(nullptr);
+            children_.Remove(widget);
+        });
+    }
 }
 
 void WChildrenOwner::ReplaceChild(WidgetPtr const& oldWidget, WidgetPtr const& newWidget)

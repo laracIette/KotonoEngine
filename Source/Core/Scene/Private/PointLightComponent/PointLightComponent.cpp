@@ -21,7 +21,7 @@ void KPointLightComponent::PopulateRenderGraph(USceneRenderGraph& sceneRenderGra
 	if (has_flag(visibility, ESceneVisibility::PointLight))
 	{
 		sceneRenderGraph.pointLightDatas.Add({
-			.position = GetWorldPosition(),
+			.position = GetAbsolutePosition(),
 			.range = range_,
 			.color = color_,
 			.intensity = intensity_,

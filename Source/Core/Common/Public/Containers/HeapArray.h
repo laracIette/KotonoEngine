@@ -1,6 +1,7 @@
 #pragma once
-#include "check.h"
+#include "Macros/Check.h"
 #include "types.h"
+
 #include <concepts>
 #include <memory>
 #include <new>
@@ -67,7 +68,7 @@ public:
 		requires std::constructible_from<ValueType, Args...>
 	auto EmplaceBack(Args&&... args) noexcept(std::is_nothrow_constructible_v<ValueType, Args...>) -> ValueType&
 	{
-		Check(Abort, size_ < Capacity(), "Capacity exceeded!");
+		Check(size_ < Capacity(), Abort, "Capacity exceeded!");
 		T* const ptr{ std::construct_at(&data_[size_], std::forward<Args>(args)...) };
 		++size_;
 		return *ptr;
@@ -107,9 +108,9 @@ public:
 		size_ = 0;
 	}
 
-	decltype(auto) operator[](this auto&& ctn, IndexType index) noexcept
+	[[nodiscard]] decltype(auto) operator[](this auto&& ctn, IndexType index) noexcept
 	{
-		Check(Abort, index < ctn.size_, "Index out of bounds!");
+		Check(index < ctn.size_, Abort, "Index out of bounds!");
 		return ctn.data_[index];
 	}
 

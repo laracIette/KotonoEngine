@@ -1,12 +1,13 @@
 #include "MeshComponent/MeshComponent.h"
 
-#include <enum_utils.h>
+#include "enum_utils.h"
+#include "Macros/Log.h"
+#include "math_utils/math_utils.h"
+#include "MeshLoader/MeshLoader.h"
+#include "RenderGraph/SceneRenderGraph.h"
+#include "SceneVisibility.h"
+
 #include <glm/gtc/matrix_inverse.hpp>
-#include <Logging/log.h>
-#include <math_utils/math_utils.h>
-#include <MeshLoader/MeshLoader.h>
-#include <RenderGraph/SceneRenderGraph.h>
-#include <SceneVisibility.h>
 
 KMeshComponent::KMeshComponent()
 	: meshData_{}
@@ -72,7 +73,7 @@ void KMeshComponent::PopulateRenderGraph(USceneRenderGraph& sceneRenderGraph, ES
 
 auto KMeshComponent::GetRayIntersects(glm::vec3 const& start, glm::vec3 const& direction) const -> b8
 {
-	return rayIntersectSphere(start, direction, GetWorldPosition(), meshData_.boundingSphereRadius);
+	return rayIntersectSphere(start, direction, GetAbsolutePosition(), meshData_.boundingSphereRadius);
 }
 
 void KMeshComponent::Spin(f32 deltaTime)
@@ -80,18 +81,6 @@ void KMeshComponent::Spin(f32 deltaTime)
     f32 const speed{ 10.0f * deltaTime };
     glm::quat const rotation{ glm::radians(glm::vec3{ 0.0f, speed, 0.0f }) };
     Rotate(rotation);
-}
-
-void KMeshComponent::SetMobilityStatic()
-{
-    SetMobility(EMobility::Static);
-    Log(Info, "{0}", GetName());
-}
-
-void KMeshComponent::SetMobilityDynamic()
-{
-    SetMobility(EMobility::Dynamic);
-    Log(Info, "{0}", GetName());
 }
 
 #include "MeshComponent.generated.inl"

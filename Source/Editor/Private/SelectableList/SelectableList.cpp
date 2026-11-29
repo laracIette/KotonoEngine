@@ -11,7 +11,8 @@ WSelectableList::~WSelectableList()
 
 auto WSelectableList::Build() -> WidgetPtr
 {
-    Check(Throw, container_, "container_ is null");
+    Check(container_, Throw, "container_ is null");
+
 	return (
 		UCreate<WExpanded>{}()
 		| (
@@ -35,7 +36,7 @@ auto WSelectableList::OnMouseButton(EButton button, EInputState inputState, EMod
 
 auto WSelectableList::GetChildren() const -> WidgetSet const&
 {
-    Check(Throw, container_, "container_ is null");
+    Check(container_, Throw, "container_ is null");
 	return container_->GetChildren();
 }
 
@@ -111,7 +112,8 @@ void WSelectableList::DeselectItems()
 {
     for (auto const& item : selectedItems_)
     {
-        Check(Throw, item, "item is null");
+        Check(item, Throw, "item is null");
+
         if (item->GetIsSelected().GetIsValue())
         {
             item->SetIsSelected(false);

@@ -28,7 +28,6 @@ protected:
 	virtual void Update(f32 deltaTime);
 
 public:
-	auto GetScene() const -> UScene*;
 	auto GetRootComponent() const -> UObjectPtr<KSceneComponent>;
 
 	void SetParent(UObjectPtr<KSceneObject> const& parent, ECoordinateSpace keepTransform);
@@ -51,7 +50,7 @@ private:
 
 private:
 	b8 isInit_;
-	UScene* scene_;
+	ReadonlyProperty(UScene*, scene_, Scene);
 	WritableProperty(b8, canUpdate_, CanUpdate);
 	ReadonlyProperty(UObjectPtr<KSceneObject>, parent_, Parent);
 	SERIALIZE USet<UObjectPtr<KSceneComponent>> sceneComponents_;

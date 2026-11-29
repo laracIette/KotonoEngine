@@ -20,7 +20,8 @@ protected:
 public:
 	static auto FromPointer(StringCompatible auto* value) -> WidgetPtr
 	{
-		Check(Abort, value, "value is null");
+		Check(value, Abort, "value is null");
+
 		return (
 			UCreate<WValueBox>{}()
 			| Apply(&WValueBox::SetIsEditable, true)

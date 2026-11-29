@@ -165,9 +165,9 @@ void WButton::PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, U
 
 void WButton::Activate()
 {
-	Check(Warning, isActivatable_, "button is not activatable!");
-	Check(Warning, isActivated_, "button is already activated!");
-	Check(Warning, onActivated_, "onActivated_ is null!");
+	Check(isActivatable_, Warning, "button is not activatable");
+	Check(isActivated_, Warning, "button is already activated");
+	Check(onActivated_, Warning, "onActivated_ is null");
 	
 	if (!isActivatable_ || isActivated_)
 	{
@@ -184,9 +184,9 @@ void WButton::Activate()
 
 void WButton::Deactivate()
 {
-	Check(Warning, isActivatable_, "button is not activatable!");
-	Check(Warning, !isActivated_, "button is already deactivated!");
-	Check(Warning, onDeactivated_, "onDeactivated_ is null!");
+	Check(isActivatable_, Warning, "button is not activatable");
+	Check(!isActivated_, Warning, "button is already deactivated");
+	Check(onDeactivated_, Warning, "onDeactivated_ is null");
 	
 	if (!isActivatable_ || !isActivated_)
 	{

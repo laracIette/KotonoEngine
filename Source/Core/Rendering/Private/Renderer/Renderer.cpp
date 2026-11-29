@@ -1,13 +1,14 @@
 #include "Renderer/Renderer.h"
 
 #include "Barriers/Barriers.h"
-#include "check.h"
 #include "Device/Device.h"
 #include "DirectionalLight.h"
 #include "DrawCommand.h"
 #include "FrameContextBufferData.h"
 #include "glm_utils.h"
 #include "IndexBuffer/IndexBuffer.h"
+#include "Macros/Check.h"
+#include "Macros/Log.h"
 #include "Material/Material.h"
 #include "Model/Model.h"
 #include "PipelineResourceManager/PipelineResourceManager.h"
@@ -15,7 +16,6 @@
 #include "Sampler/Sampler.h"
 #include "Shader/Shader.h"
 #include "Texture/Texture.h"
-#include "Logging/log.h"
 #include "RenderGraph/InterfaceRenderGraph.h"
 #include "RenderGraph/SceneRenderGraph.h"
 #include "SceneView.h"
@@ -52,7 +52,7 @@ static auto getOrCreate(UPath const& path, UMap<UPath, T*>& registry) -> GetOrCr
 		return { true, it->second };
 	}
 
-	Check(Abort, path.IsFile(), "path is not a file!");
+	Check(path.IsFile(), Abort, "path is not a file!");
 
 	T* texture{ new T{ path } };
 	registry.TryEmplace(path, texture);

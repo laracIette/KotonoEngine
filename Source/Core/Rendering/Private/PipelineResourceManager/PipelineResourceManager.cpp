@@ -2,8 +2,8 @@
 
 #include "Containers/Array.h"
 #include "PushConstants.h"
-#include "check.h"
 #include "Device/Device.h"
+#include "Macros/Check.h"
 #include "vk_utils/vk_utils.h"
 
 static constexpr u32 MAX_TEXTURES{ 65536 };
@@ -259,7 +259,8 @@ u32 UPipelineResourceManager::AllocateSlot(ResourcePool& resourcePool)
 		resourcePool.freeSlots.Pop();
 		return slot;
 	}
-	Check(Abort, resourcePool.nextSlot < resourcePool.maxSlots, "resourcePool has ran out of available slots!");
+
+	Check(resourcePool.nextSlot < resourcePool.maxSlots, Abort, "resourcePool has ran out of available slots!");
 	return resourcePool.nextSlot++;
 }
 

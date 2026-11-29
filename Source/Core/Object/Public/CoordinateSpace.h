@@ -1,7 +1,9 @@
 #pragma once
-#include <types.h>
+
+#include "types.h"
+
 enum class ECoordinateSpace : u8
 {
 	Relative,
-	World
+	Absolute,
 };

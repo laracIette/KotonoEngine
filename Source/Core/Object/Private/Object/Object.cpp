@@ -80,7 +80,7 @@ void KObject::CheckDebugRegistry()
 
         for (auto const& object : debugRegistry_)
         {
-            if (object)
+            if (Ensure(object, Warning, "object is null"))
             {
                 Log(Warning
                     , "{0:48s} | {1}:{2}"
@@ -88,10 +88,6 @@ void KObject::CheckDebugRegistry()
                     , object->sourceFile
                     , object->sourceLine
                 );
-            }
-            else
-            {
-                Log(Warning, "NULL");
             }
         }
         

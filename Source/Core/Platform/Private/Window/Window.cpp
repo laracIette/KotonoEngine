@@ -1,12 +1,13 @@
 #include "Window/Window.h"
 
-#include <check.h>
+#include "Containers/Map.h"
+#include "Macros/Check.h"
+#include "Macros/Log.h"
+
 #include <functional>
 #include <GLFW/glfw3.h>
 #include <glm/vector_relational.hpp>
-#include <Logging/log.h>
 #include <stdexcept>
-#include <Containers/Map.h>
 
 static UMap<GLFWwindow*, std::function<void(glm::uvec2)>> FramebufferSizeChangedCallbacks{};
 
@@ -23,7 +24,7 @@ static void framebuffersize_callback_(GLFWwindow* window, i32 width, i32 height)
 
 void UWindow::Init(glm::uvec2 const& extent, std::string_view name)
 {
-    Check(Abort, !glm::any(glm::equal(extent, glm::uvec2{ 0, 0 })), "requested window area is 0!");
+    Check(!glm::any(glm::equal(extent, glm::uvec2{ 0, 0 })), Abort, "requested window area is 0!");
 
     extent_ = extent; 
     isMinimized_ = false;
@@ -32,7 +33,7 @@ void UWindow::Init(glm::uvec2 const& extent, std::string_view name)
     glfwWindowHint(GLFW_RESIZABLE, GLFW_TRUE);
 
     window_ = glfwCreateWindow(extent.x, extent.y, name.data(), nullptr, nullptr);
-	Check(Abort, window_, "failed to create GLFW window!");
+	Check(window_, Abort, "failed to create GLFW window!");
 
     glfwSetFramebufferSizeCallback(window_, framebuffersize_callback_);
     FramebufferSizeChangedCallbacks.TryEmplace(window_, [this](glm::uvec2 const& size) { OnFramebufferSizeChanged(size); });

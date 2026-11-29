@@ -26,7 +26,8 @@ public:
 	template <std::floating_point T>
 	static auto FromPointer(T* value) -> WidgetPtr
 	{
-		Check(Abort, value, "value is null");
+		Check(value, Abort, "value is null");
+
 		return (
 			UCreate<WValueSlider>{}()
 			| Apply(&WValueSlider::SetValueToString, [value]() { return to_string<T>(*value); })
@@ -38,7 +39,8 @@ public:
 	template <std::integral T>
 	static auto FromPointer(T* value) -> WidgetPtr
 	{
-		Check(Abort, value, "value is null");
+		Check(value, Abort, "value is null");
+
 		return (
 			UCreate<WValueSlider>{}()
 			| Apply(&WValueSlider::SetValueToString, [value]() { return to_string(*value); })

@@ -18,7 +18,7 @@ public:
 
 	void CmdBind(VkCommandBuffer commandBuffer) const;
 
-	u32 RegisterIndices(USpan<u32 const> indices);
+	auto RegisterIndices(USpan<u32 const> indices) -> u32;
 
 private:
 	UDevice& device_;

@@ -38,24 +38,21 @@ void WChildOwner::Remove()
 
 void WChildOwner::Disown(WidgetPtr const& widget)
 {
-	if (!widget)
-	{
-		Log(Warning, "widget is null");
-		return;
-	}
+    // Debug only check, doesn't change the behavior because child_ can never be equal to Ptr()
+    Check(widget != Ptr(), Warning, "widget is Ptr()");
 
-	if (widget != child_)
-	{
-		Log(Warning, "widget is not child_");
-		return;
-	}
+    if (Ensure(widget, Warning, "widget is null"))
+    {
+        if (Ensure(widget == child_, Warning, "widget is not child_"))
+        {
+            SetState([this, widget]() {
+		        child_ = nullptr;
+		        widget->SetParent(nullptr);
+	        });
 
-	SetState([this, widget]() {
-		child_ = nullptr;
-		widget->SetParent(nullptr);
-	});
-	
-	OnWidgetDisowned(widget);
+	        OnWidgetDisowned(widget);
+        }
+    }
 }
 
 auto WChildOwner::GetContentSize(glm::vec2 const& bounds) const -> glm::vec2

@@ -9,7 +9,7 @@ void WSceneWidget::Init()
 {
     Base::Init();
 
-    Check(Throw, scene_, "scene_ is null");
+    Check(scene_, Throw, "scene_ is null");
 }
 
 #include "SceneWidget.generated.inl"

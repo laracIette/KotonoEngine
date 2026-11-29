@@ -134,7 +134,7 @@ auto WAssetExplorer::OnKeyboardKey(EKey key, EInputState inputState, EModifier m
 
 void WAssetExplorer::Push(UPath const& path)
 {
-	Check(Throw, path.Exists(), "path is invalid");
+	Check(path.Exists(), Throw, "path is invalid");
 
 	if (path == currentDirectory_)
 	{

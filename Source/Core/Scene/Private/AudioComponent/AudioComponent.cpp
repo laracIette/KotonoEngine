@@ -21,7 +21,7 @@ void KAudioComponent::Spawn()
 		auto const& source{ GetScene()->GetAudioContext().GetSource(audioSourceHandle_) };
 		source.SetIsLooping(true);
 		source.SetState(EAudioSourceState::Playing);
-		source.SetPosition(GetWorldPosition());
+		source.SetPosition(GetAbsolutePosition());
 		source.SetSpace(EAudioSourceSpace::Scene);
 		source.SetVolume(1.0f);
 		source.SetAttenuationFactor(1.0f);

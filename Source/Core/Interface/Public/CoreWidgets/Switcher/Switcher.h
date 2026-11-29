@@ -11,9 +11,10 @@ class WSwitcher final : public WWidget
 	
 public:
 	WSwitcher();
-	
+	~WSwitcher() override;
+
 protected:
-	WidgetPtr Build() override;
+	auto Build() -> WidgetPtr override;
 	
 public:	
 	auto GetChildren() const -> WidgetSet const&;

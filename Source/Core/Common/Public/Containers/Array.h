@@ -30,7 +30,7 @@ public:
     constexpr auto operator=(UArray&&) noexcept -> UArray& = default;
     constexpr auto operator=(UArray const&) noexcept -> UArray& = default;
 
-    static constexpr auto Size() noexcept -> IndexType
+    [[nodiscard]] static constexpr auto Size() noexcept -> IndexType
     {
         return N;
     }
@@ -43,12 +43,12 @@ public:
         }
     }
 
-    constexpr auto Data(this auto&& self) noexcept
+    [[nodiscard]] constexpr auto Data(this auto&& self) noexcept
     {
         return self.data_;
     }
 
-    constexpr decltype(auto) operator[](this auto&& self, IndexType index) noexcept
+    [[nodiscard]] constexpr decltype(auto) operator[](this auto&& self, IndexType index) noexcept
     {
         return std::forward_like<decltype(self)>(self.data_[index]);
     }

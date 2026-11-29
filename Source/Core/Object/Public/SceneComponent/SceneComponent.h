@@ -34,9 +34,9 @@ public:
 	auto GetScene() const -> UScene*;
 	auto CanSetTransform() const -> b8;
 
-	auto GetWorldPosition() const -> glm::vec3;
-	auto GetWorldRotation() const -> glm::quat;
-	auto GetWorldScale() const -> glm::vec3;
+	auto GetAbsolutePosition() const -> glm::vec3;
+	auto GetAbsoluteRotation() const -> glm::quat;
+	auto GetAbsoluteScale() const -> glm::vec3;
 
 	auto RightVector() const -> glm::vec3;
 	auto UpVector() const -> glm::vec3;
@@ -59,9 +59,9 @@ public:
 	void SetRelativeRotation(glm::quat const& relativeRotation);
 	void SetRelativeScale(glm::vec3 const& relativeScale);
 
-	void SetWorldPosition(glm::vec3 const& worldPosition);
-	void SetWorldRotation(glm::quat const& worldRotation);
-	void SetWorldScale(glm::vec3 const& worldScale);
+	void SetAbsolutePosition(glm::vec3 const& absolutePosition);
+	void SetAbsoluteRotation(glm::quat const& absoluteRotation);
+	void SetAbsoluteScale(glm::vec3 const& absoluteScale);
 
 	void Translate(glm::vec3 const& offset);
 	void Rotate(glm::quat const& rotation);
@@ -92,7 +92,6 @@ private:
 	ReadonlyProperty(b8, canUpdate_, CanUpdate);
 	ReadonlyProperty(UObjectPtr<KSceneObject>, owner_, Owner);
 	ReadonlyProperty(UObjectPtr<KSceneComponent>, parent_, Parent);
-	ReadonlyProperty(UEvent<>, eventTransformUpdated_, EventTransformUpdated, Reference);
 	SERIALIZE USet<UObjectPtr<KSceneComponent>> children_;
 	SERIALIZE ReadonlyProperty(UTransform, transform_, Transform);
 	SERIALIZE ReadonlyProperty(EVisibility, visibility_, Visibility);

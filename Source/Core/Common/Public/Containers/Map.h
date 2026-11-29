@@ -35,17 +35,17 @@ public:
 	auto operator=(UMap&&) noexcept -> UMap& = default;
 	auto operator=(UMap const&) -> UMap& = default;
 	
-	decltype(auto) At(this auto&& self, KeyType const& key)
+	[[nodiscard]] decltype(auto) At(this auto&& self, KeyType const& key)
 	{
 		return self.data_.at(key);
 	}
 
-	auto operator[](KeyType&& key) -> ValueType&
+	[[nodiscard]] auto operator[](KeyType&& key) -> ValueType&
 	{
 		return data_[Move(key)];
 	}
 
-	auto operator[](KeyType const& key) -> ValueType&
+	[[nodiscard]] auto operator[](KeyType const& key) -> ValueType&
 	{
 		return data_[key];
 	}
@@ -69,17 +69,17 @@ public:
 		return data_.try_emplace(key, std::forward<TArgs>(value)...);
 	}
 	
-	auto Find(this auto&& self, KeyType const& key)
+	[[nodiscard]] auto Find(this auto&& self, KeyType const& key)
 	{
 		return self.data_.find(key);
 	}
 	
-	auto IsValidIterator(UnorderedMapConstIterator it) const noexcept -> b8
+	[[nodiscard]] auto IsValidIterator(UnorderedMapConstIterator it) const noexcept -> b8
 	{
 		return it != data_.end();
 	}
 	
-	auto Contains(KeyType const& key) const -> b8
+	[[nodiscard]] auto Contains(KeyType const& key) const -> b8
 	{
 		return data_.contains(key);
 	}
@@ -120,18 +120,18 @@ public:
 	}
 	
 	/// Returns a copy if found, else defaultValue
-	auto FindOrDefault(KeyType const& key, ValueType const& defaultValue = {}) -> ValueType
+	[[nodiscard]] auto FindOrDefault(KeyType const& key, ValueType const& defaultValue = {}) -> ValueType
 	{
 		auto const it{ Find(key) };
 		return IsValidIterator(it) ? it->second : defaultValue;
 	}
 
-    auto begin(this auto&& self) noexcept(noexcept(self.data_.begin()))
+    [[nodiscard]] auto begin(this auto&& self) noexcept(noexcept(self.data_.begin()))
 	{
 	    return self.data_.begin();
 	}
 
-    auto end(this auto&& self) noexcept(noexcept(self.data_.end()))
+    [[nodiscard]] auto end(this auto&& self) noexcept(noexcept(self.data_.end()))
 	{
 	    return self.data_.end();
 	}

@@ -1,7 +1,7 @@
 #include "IndexBuffer/IndexBuffer.h"
 
-#include <check.h>
-#include <Device/Device.h>
+#include "Device/Device.h"
+#include "Macros/Check.h"
 
 static constexpr u32 MAX_INDICES{ 1 << 20 };
 
@@ -37,11 +37,11 @@ void UIndexBuffer::CmdBind(VkCommandBuffer commandBuffer) const
     );
 }
 
-u32 UIndexBuffer::RegisterIndices(USpan<u32 const> indices)
+auto UIndexBuffer::RegisterIndices(USpan<u32 const> indices) -> u32
 {
     u32 const oldIndex{ indexCount_ };
     u32 const newIndex{ indexCount_ + static_cast<u32>(indices.Size()) };
-    Check(Abort, newIndex <= MAX_INDICES, "index count exceeds MAX_INDICES!");
+    Check(newIndex <= MAX_INDICES, Abort, "index count exceeds MAX_INDICES!");
 
     device_.StagingUpload(
           indices.Data()

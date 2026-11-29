@@ -20,38 +20,33 @@ void WSplitter::SetChildren(WidgetSet const& children)
 
 void WSplitter::AddChild(WidgetPtr const& child)
 {
-	if (!child)
+	if (Ensure(child, Warning, "child is null"))
 	{
-		Log(Warning, "child is null");
-		return;
+	    if (!ChildrenOwner->GetChildren().IsEmpty())
+	    {
+	        UObjectPtr const separator{ MakeSeparator() };
+	        ChildrenOwner->AddChild(separator);
+	        childSeparators_.TryEmplace(child, separator);
+	    }
+	    ChildrenOwner->AddChild(child);
 	}
-	
-	if (!ChildrenOwner->GetChildren().IsEmpty())
-	{
-		UObjectPtr const separator{ MakeSeparator() };
-		ChildrenOwner->AddChild(separator);
-		childSeparators_.TryEmplace(child, separator);
-	}
-	ChildrenOwner->AddChild(child);
 }
 
 void WSplitter::RemoveChild(WidgetPtr const& child)
 {
-	if (!child)
-	{
-		Log(Warning, "child is null");
-		return;
-	}
-	
-	auto const it{ childSeparators_.Find(child) };
-	if (childSeparators_.IsValidIterator(it))
-	{
-		UObjectPtr const separator{ it->second };
-		Check(Throw, separator, "separator is null");
-		Delete(separator);
-		
-		childSeparators_.Remove(it);
-	}
+    if (Ensure(child, Warning, "child is null"))
+    {
+        auto const it{ childSeparators_.Find(child) };
+        if (childSeparators_.IsValidIterator(it))
+        {
+            UObjectPtr const separator{ it->second };
+            Check(separator, Throw, "separator is null");
+
+            Delete(separator);
+
+            childSeparators_.Remove(it);
+        }
+    }
 }
 
 #include "Splitter.generated.inl"

@@ -75,7 +75,7 @@ public:
 		indices_.TryEmplace(insertedValue, values_.LastIndex());
 	}
 
-	auto Find(this auto&& self, ValueType const& value)
+	[[nodiscard]] auto Find(this auto&& self, ValueType const& value)
 	{
 		return self.indices_.Find(value);
 	}
@@ -175,32 +175,32 @@ public:
 		return indices_.At(value);
 	}
 
-	constexpr auto Data(this auto&& self) noexcept
+	[[nodiscard]] constexpr auto Data(this auto&& self) noexcept
 	{
 		return self.values_.Data();
 	}
 
-	constexpr decltype(auto) First(this auto&& self) noexcept
+	[[nodiscard]] constexpr decltype(auto) First(this auto&& self) noexcept
 	{
 		return self.values_.First();
 	}
 
-	constexpr decltype(auto) Last(this auto&& self) noexcept
+	[[nodiscard]] constexpr decltype(auto) Last(this auto&& self) noexcept
 	{
 		return self.values_.Last();
 	}
 
-	constexpr decltype(auto) operator[](this auto&& self, IndexType index) noexcept(noexcept(self.values_[index]))
+	[[nodiscard]] constexpr decltype(auto) operator[](this auto&& self, IndexType index) noexcept(noexcept(self.values_[index]))
 	{
 		return self.values_[index];
 	}
 
-    constexpr auto begin(this auto&& self) noexcept(noexcept(self.values_.begin()))
+    [[nodiscard]] constexpr auto begin(this auto&& self) noexcept(noexcept(self.values_.begin()))
 	{
 	    return self.values_.begin();
 	}
 
-    constexpr auto end(this auto&& self) noexcept(noexcept(self.values_.end()))
+    [[nodiscard]] constexpr auto end(this auto&& self) noexcept(noexcept(self.values_.end()))
 	{
 	    return self.values_.end();
 	}

@@ -1,7 +1,7 @@
 #pragma once
 
+#include "Log.h"
 #include "macro_utils.h"
-#include "Logging/log.h"
 #include "type_traits.h"
 
 #define PROP_ACCESS_(Type)			TOptimal<Type>

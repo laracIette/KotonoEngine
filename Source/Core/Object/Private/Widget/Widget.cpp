@@ -1,12 +1,13 @@
 #include "Widget/Widget.h"
 
+#include "enum_utils.h"
 #include "Interface/Interface.h"
+#include "Macros/Log.h"
+#include "math_utils/math_utils.h"
+#include "RenderGraph/InterfaceRenderGraph.h"
 #include "Widget/WidgetStyle.h"
-#include <enum_utils.h>
+
 #include <glm/ext/matrix_transform.hpp>
-#include <Logging/log.h>
-#include <math_utils/math_utils.h>
-#include <RenderGraph/InterfaceRenderGraph.h>
 
 static constexpr auto getUpdatedFlex(glm::vec2 const& left, glm::vec2 const& right) noexcept -> EFlex
 {
@@ -124,30 +125,21 @@ void WWidget::Remove()
 
 void WWidget::Disown(WidgetPtr const& widget)
 {
-	if (!widget)
-	{
-		Log(Warning, "widget is null");
-		return;
-	}
+    // Debug only check, doesn't change the behavior because build_ can never be equal to Ptr()
+    Check(widget != Ptr(), Warning, "widget is Ptr()");
 
-	if (widget == Ptr())
-	{
-		Log(Warning, "widget is Ptr()");
-		return;
-	}
+    if (Ensure(widget, Warning, "widget is null"))
+    {
+        if (Ensure(widget == build_, Warning, "widget is not build_"))
+        {
+            SetState([this, widget]() {
+		        build_ = nullptr;
+		        widget->SetParent(nullptr);
+	        });
 
-	if (widget != build_)
-	{
-		Log(Warning, "widget is not build_");
-		return;
-	}
-
-	SetState([this, widget]() {
-		build_ = nullptr;
-		widget->SetParent(nullptr);
-	});
-	
-	OnWidgetDisowned(widget);
+	        OnWidgetDisowned(widget);
+        }
+    }
 }
 
 auto WWidget::GetContentSize(glm::vec2 const& bounds) const -> glm::vec2
@@ -187,9 +179,9 @@ auto WWidget::GetFlex() const -> EFlex
 	return EFlex::All;
 }
 
-UInterface* WWidget::GetInterface() const
+auto WWidget::GetInterface() const -> UInterface*
 {
-	Check(Abort, parent_, "parent_ is null!");
+	Check(parent_, Abort, "parent_ is null!");
 	return parent_->GetInterface();
 }
 

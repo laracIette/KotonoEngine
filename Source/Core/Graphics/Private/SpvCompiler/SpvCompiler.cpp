@@ -2,7 +2,7 @@
 
 #include "Containers/Array.h"
 #include "File/File.h"
-#include "Logging/log.h"
+#include "Macros/Log.h"
 #include "Path/Path.h"
 #include "Serializer/Serializer.h"
 

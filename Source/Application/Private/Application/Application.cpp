@@ -1,8 +1,8 @@
 #include "Application/Application.h"
 
 #include "ClassRegistrator/ClassRegistrator.h"
-#include "Logging/log.h"
 #include "Interface/Interface.h"
+#include "Macros/Ensure.h"
 #include "SpvCompiler/SpvCompiler.h"
 #include "WindowContext/WindowContext.h"
 
@@ -59,29 +59,27 @@ void UApplication::Init()
 	
     SSpvCompiler::CompileUpdated();
 
-    if (glfwInit() == GLFW_FALSE)
+    if (Ensure(glfwInit() == GLFW_TRUE, Abort, "failed to initialize GLFW"))
     {
-        Log(Info, "failed to initialize GLFW!");
+        RegisterObjectClasses();
+
+        mainWindowContext_ = new UMainWindowContext{ context_, device_ };
+
+        context_.Init();
+        mainWindowContext_->InitSurface();
+        device_.Init(mainWindowContext_->GetSurface());
+        mainWindowContext_->InitRenderer();
+
+        mainWindowContext_->InitInput();
+        mainWindowContext_->InitInterface();
+
+        logUPSTimer_.SetDuration(1.0f);
+        logUPSTimer_.SetIsRepeat(true);
+        logUPSTimer_.EventCompleted().AddListener(this, &UApplication::LogUPS);
+        logUPSTimer_.Start();
+
+        clock_.Init();
     }
-
-    RegisterObjectClasses();
-
-    mainWindowContext_ = new UMainWindowContext{ context_, device_ };
-
-    context_.Init();
-    mainWindowContext_->InitSurface();
-    device_.Init(mainWindowContext_->GetSurface());
-    mainWindowContext_->InitRenderer();
-
-    mainWindowContext_->InitInput();
-    mainWindowContext_->InitInterface();
-
-    logUPSTimer_.SetDuration(1.0f);
-    logUPSTimer_.SetIsRepeat(true);
-    logUPSTimer_.EventCompleted().AddListener(this, &UApplication::LogUPS);
-    logUPSTimer_.Start();
-
-    clock_.Init();
 }
 
 void UApplication::Cleanup()

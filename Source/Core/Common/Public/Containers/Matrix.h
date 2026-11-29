@@ -7,7 +7,7 @@ template <typename T, size Cols, size Rows>
 class UMatrix final
 {
 public:
-	constexpr decltype(auto) operator[](this auto&& self, size col, size row) noexcept
+	[[nodiscard]] constexpr decltype(auto) operator[](this auto&& self, size col, size row) noexcept
 	{
 		return self.data_[col][row];
 	}

@@ -45,38 +45,34 @@ void UScene::Update(f32 deltaTime)
 
 void UScene::Add(SceneObjectPtr const& sceneObject)
 {
-	if (!sceneObject)
-	{
-		return;
-	}
+    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+    {
+        sceneObjects_.Add(sceneObject);
+        sceneObject->scene_ = this;
 
-	sceneObjects_.Add(sceneObject);
-	sceneObject->scene_ = this;
+        if (areSceneObjectsSpawned_)
+        {
+            sceneObject->Spawn();
+        }
 
-	if (areSceneObjectsSpawned_)
-	{
-		sceneObject->Spawn();
-	}
-
-	eventSceneObjectsUpdated_.Broadcast(sceneObjects_);
+        eventSceneObjectsUpdated_.Broadcast(sceneObjects_);
+    }
 }
 
 void UScene::Remove(SceneObjectPtr const& sceneObject)
 {
-	if (!sceneObject)
-	{
-		return;
-	}
+    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+    {
+        if (areSceneObjectsSpawned_)
+        {
+            sceneObject->Despawn();
+        }
 
-	if (areSceneObjectsSpawned_)
-	{
-		sceneObject->Despawn();
-	}
+        sceneObjects_.Remove(sceneObject);
+        sceneObject->scene_ = nullptr;
 
-	sceneObjects_.Remove(sceneObject);
-	sceneObject->scene_ = nullptr;
-
-	eventSceneObjectsUpdated_.Broadcast(sceneObjects_);
+        eventSceneObjectsUpdated_.Broadcast(sceneObjects_);
+    }
 }
 
 void UScene::SpawnSceneObjects()
@@ -90,8 +86,8 @@ void UScene::SpawnSceneObjects()
 
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (sceneObject)
-		{
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
 			sceneObject->Spawn();
 		}
 	}
@@ -108,8 +104,8 @@ void UScene::DespawnSceneObjects()
 
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (sceneObject)
-		{
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
 			sceneObject->Despawn();
 		}
 	}
@@ -119,8 +115,8 @@ void UScene::Serialize() const
 {
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (sceneObject)
-		{
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
 			sceneObject->Serialize();
 		}
 	}
@@ -139,8 +135,8 @@ void UScene::Deserialize()
 	
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (sceneObject)
-		{
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
 			sceneObject->scene_ = this;
 		}
 	}
@@ -189,37 +185,31 @@ void UScene::StopGame()
 
 void UScene::SelectObject(SceneObjectPtr const& sceneObject)
 {
-    if (!sceneObject)
+    if (Ensure(sceneObject, Warning, "sceneObject is null"))
     {
-        Log(Warning, "sceneObject is null");
-        return;
+        if (selectedObjects_.Contains(sceneObject))
+        {
+            return;
+        }
+
+        selectedObjects_.Add(sceneObject);
+        eventSelectedObjectsUpdated_.Broadcast(selectedObjects_);
     }
-
-	if (selectedObjects_.Contains(sceneObject))
-	{
-		return;
-	}
-
-    selectedObjects_.Add(sceneObject);
-	eventSelectedObjectsUpdated_.Broadcast(selectedObjects_);
 }
 
 void UScene::DeselectObject(SceneObjectPtr const& sceneObject)
 {
-    if (!sceneObject)
+    if (Ensure(sceneObject, Warning, "sceneObject is null"))
     {
-        Log(Warning, "sceneObject is null");
-        return;
-    }
+        auto const it{ selectedObjects_.Find(sceneObject) };
+        if (!selectedObjects_.IsValidIterator(it))
+        {
+            return;
+        }
 
-    auto const it{ selectedObjects_.Find(sceneObject) };
-    if (!selectedObjects_.IsValidIterator(it))
-    {
-        return;
+        selectedObjects_.Remove(it);
+        eventSelectedObjectsUpdated_.Broadcast(selectedObjects_);
     }
-
-    selectedObjects_.Remove(it);
-    eventSelectedObjectsUpdated_.Broadcast(selectedObjects_);
 }
 
 void UScene::DeselectAllObjects()
@@ -242,16 +232,13 @@ auto UScene::GetRayIntersectSceneComponent(glm::vec3 const& start, glm::vec3 con
 {
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (!sceneObject)
-		{
-			Log(Warning, "sceneObject is null");
-			continue;
-		}
-	
-		if (UObjectPtr const sceneComponent{ sceneObject->GetRayIntersectSceneComponent(start, direction) })
-		{
-			return sceneComponent;
-		}
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
+	        if (UObjectPtr const sceneComponent{ sceneObject->GetRayIntersectSceneComponent(start, direction) })
+	        {
+	            return sceneComponent;
+	        }
+	    }
 	}
 	
 	return nullptr;
@@ -261,18 +248,16 @@ void UScene::InitSceneObjects() const
 {
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (!sceneObject)
-		{
-			continue;
-		}
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
+	        if (!sceneObject->isInit_)
+	        {
+	            sceneObject->Init();
+	            sceneObject->isInit_ = true;
+	        }
 
-		if (!sceneObject->isInit_)
-		{
-			sceneObject->Init();
-			sceneObject->isInit_ = true;
-		}
-
-		sceneObject->InitSceneComponents();
+	        sceneObject->InitSceneComponents();
+	    }
 	}
 }
 
@@ -280,17 +265,15 @@ void UScene::UpdateSceneObjects(f32 deltaTime) const
 {
 	for (auto const& sceneObject : sceneObjects_)
 	{	
-		if (!sceneObject)
-		{
-			continue;
-		}
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
+	        if (sceneObject->GetCanUpdate())
+	        {
+	            sceneObject->Update(deltaTime);
+	        }
 
-		if (sceneObject && sceneObject->GetCanUpdate())
-		{
-			sceneObject->Update(deltaTime);
-		}
-
-		sceneObject->UpdateSceneComponents(deltaTime);
+	        sceneObject->UpdateSceneComponents(deltaTime);
+	    }
 	}
 }
 
@@ -298,8 +281,8 @@ void UScene::DeleteSceneObjects()
 {
 	for (auto const& sceneObject : sceneObjects_)
 	{
-		if (sceneObject)
-		{
+	    if (Ensure(sceneObject, Warning, "sceneObject is null"))
+	    {
 			sceneObject->scene_ = nullptr;
 			Delete(sceneObject);
 		}

@@ -1,6 +1,6 @@
 #include "File/File.h"
 
-#include "Logging/log.h"
+#include "Macros/Ensure.h"
 
 #include <iostream>
 #include <sstream>
@@ -50,99 +50,87 @@ auto UFile::LastWriteTime() const -> std::chrono::file_clock::time_point
 	return std::filesystem::last_write_time(path_.ToPath());
 }
 
-auto UFile::ReadString() const -> std::string
+auto UFile::ReadString() const -> std::optional<std::string>
 {
     // Check if path exists.
-    if (!Exists())
+    if (Ensure(Exists(), Warning, "Failed to find a file at {0}", path_.ToString()))
     {
-        Log(Info, "Failed to find a file at {0}", path_.ToString());
-        return "";
+        // Open file
+        std::ifstream file{ path_.ToPath() };
+
+        if (Ensure(file.is_open(), Warning, "Failed to open the file at {0}", path_.ToString()))
+        {
+            // Read file
+            std::ostringstream fileContents;
+            fileContents << file.rdbuf();
+
+            file.close();
+
+            return fileContents.str();
+        }
     }
 
-    // Open file
-    std::ifstream file(path_.ToPath());
-
-    if (!file.is_open())
-    {
-        Log(Info, "Failed to open the file at {0}", path_.ToString());
-        return "";
-    }
-
-    // Read file
-    std::ostringstream fileContents;
-    fileContents << file.rdbuf();
-
-    file.close();
-
-    return fileContents.str();
+    return std::nullopt;
 }
 
 auto UFile::ReadBinary() const -> UList<u8>
 {
-    if (!Exists())
+    // Check if path exists.
+    if (Ensure(Exists(), Warning, "Failed to find a file at {0}", path_.ToString()))
     {
-        Log(Info, "Failed to find a file at {0}", path_.ToString());
-        return {};
+        // Open file
+        std::ifstream file{ path_.ToPath(), std::ios::ate | std::ios::binary };
+
+        if (Ensure(file.is_open(), Warning, "Failed to open the file at {0}", path_.ToString()))
+        {
+            auto const fileSize{ static_cast<size>(file.tellg()) };
+
+            UList<u8> buffer{};
+            buffer.Resize(fileSize);
+
+            file.seekg(0);
+            file.read(reinterpret_cast<char*>(buffer.Data()), fileSize);
+
+            file.close();
+
+            return buffer;
+        }
     }
 
-    std::ifstream file(path_.ToPath(), std::ios::ate | std::ios::binary);
-
-    if (!file.is_open())
-    {
-        Log(Info, "Failed to open the file at {0}", path_.ToString());
-        return {};
-    }
-
-    size const fileSize{ static_cast<size>(file.tellg()) };
-
-    UList<u8> buffer{};
-    buffer.Resize(fileSize);
-
-    file.seekg(0);
-    file.read(reinterpret_cast<char*>(buffer.Data()), fileSize);
-
-    file.close();
-
-    return buffer;
+    return {};
 }
 
 void UFile::WriteString(std::string_view data) const
 {
-    // Open file for writing
-    auto file{ OpenFile() };
+    // Open file for writing in binary mode
+    auto file{ OpenWrite() };
 
-    if (!file.is_open())
+    if (Ensure(file.is_open(), Warning, "Failed to open the file at {0}", path_.ToString()))
     {
-        Log(Info, "Failed to open the file at {0}", path_.ToString());
-        return;
+        // Write data to file
+        file << data;
+
+        // Close file
+        file.close();
     }
-
-    // Write data to file
-    file << data;
-
-    // Close file
-    file.close();
 }
 
 void UFile::WriteBinary(USpan<u32 const> data) const
 {
     // Open file for writing in binary mode
-    auto file{ OpenFile() };
+    auto file{ OpenWrite() };
 
-    if (!file.is_open())
+    if (Ensure(file.is_open(), Warning, "Failed to open the file at {0}", path_.ToString()))
     {
-        Log(Info, "Failed to open the file at {0}", path_.ToString());
-        return;
+        // Write data to file as binary
+        file.write(reinterpret_cast<const char*>(data.Data()), data.SizeBytes());
+
+        // Close file
+        file.close();
     }
-
-    // Write data to file as binary
-    file.write(reinterpret_cast<const char*>(data.Data()), data.SizeBytes());
-
-    // Close file
-    file.close();
 }
 
-auto UFile::OpenFile() const -> std::ofstream
+auto UFile::OpenWrite() const -> std::ofstream
 {
     auto const parentDir{ path_.ToPath().parent_path() };
 
@@ -152,5 +140,5 @@ auto UFile::OpenFile() const -> std::ofstream
         std::filesystem::create_directories(parentDir);
     }
 
-    return std::ofstream{ path_.ToPath(), std::ios::out | std::ios::binary | std::ios::trunc };
+    return std::ofstream{ path_.ToPath(), std::ios::binary | std::ios::trunc };
 }

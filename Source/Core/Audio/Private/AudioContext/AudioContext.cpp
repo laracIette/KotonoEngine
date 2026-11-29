@@ -1,10 +1,10 @@
 #include "AudioContext/AudioContext.h"
 
 #include "al_utils/al_utils.h"
-#include "check.h"
 #include "Containers/Array.h"
 #include "Containers/Span.h"
 #include "enum_utils.h"
+#include "Macros/Check.h"
 
 #include <AL/al.h>
 #include <AL/alc.h>
@@ -115,13 +115,13 @@ auto UAudioContext::CreateSource(UPath const& path) -> EHandle
 
 auto UAudioContext::GetSource(EHandle handle) -> UAudioSource&
 {
-	Check(Abort, handle != EHandle::Invalid, "handle is invalid");
+	Check(handle != EHandle::Invalid, Abort, "handle is invalid");
 	return sources_.At(handle);
 }
 
 void UAudioContext::DeleteSource(EHandle handle)
 {
-	Check(Throw, handle != EHandle::Invalid, "handle is invalid");
+	Check(handle != EHandle::Invalid, Throw, "handle is invalid");
 	
 	sources_.Remove(handle);
 	freeSourceSlots_.Add(handle);

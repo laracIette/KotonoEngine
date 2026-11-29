@@ -42,31 +42,28 @@ auto WHorizontalSplitter::MakeSeparator() -> WidgetPtr
 				if (findPrevious != precedingView.end())
 				{
 					previous_ = *findPrevious;
-					Check(Throw, previous_, "previous_ is null");
+					Check(previous_, Throw, "previous_ is null");
 					startPreviousWidth_ = previous_->GetSize().x;
 					startPreviousWeight_ = previous_->GetExpandWeight().x;
 				}
 				if (findNext != succeedingView.end())
 				{
 					next_ = *findNext;
-					Check(Throw, next_, "next_ is null");
+					Check(next_, Throw, "next_ is null");
 				}
 			})
 			| Apply(&WButton::SetOnDrag, [this](glm::vec2 const&, glm::vec2 const& total) {
-				if (!previous_ || !next_)
+				if (Ensure(previous_ && next_, Warning, "previous_ or next_ is null"))
 				{
-					Log(Warning, "previous_ or next_ is null");
-					return;
+				    auto const expandWeight{ previous_->GetExpandWeight().x + next_->GetExpandWeight().x };
+                    auto const combinedWidth{ previous_->GetSize().x + next_->GetSize().x };
+
+                    auto const newWidth{ std::clamp(startPreviousWidth_ + total.x, 1.0f, combinedWidth - 1.0f) };
+                    auto const newWeight{ newWidth / startPreviousWidth_ * startPreviousWeight_ };
+
+                    previous_->SetExpandWeight({ newWeight, 1.0f });
+                    next_->SetExpandWeight({ expandWeight - newWeight, 1.0f });
 				}
-				
-				auto const expandWeight{ previous_->GetExpandWeight().x + next_->GetExpandWeight().x };
-				auto const combinedWidth{ previous_->GetSize().x + next_->GetSize().x };
-				
-				auto const newWidth{ std::clamp(startPreviousWidth_ + total.x, 1.0f, combinedWidth - 1.0f) };
-				auto const newWeight{ newWidth / startPreviousWidth_ * startPreviousWeight_ };
-				
-				previous_->SetExpandWeight({ newWeight, 1.0f });
-				next_->SetExpandWeight({ expandWeight - newWeight, 1.0f });
 			})
 		)
 	);

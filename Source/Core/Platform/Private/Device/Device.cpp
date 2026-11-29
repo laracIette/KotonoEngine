@@ -4,7 +4,7 @@
 #include "AllocatedImage.h"
 #include "Containers/Array.h"
 #include "Context/Context.h"
-#include "Logging/log.h"
+#include "Macros/Log.h"
 #include "vk_utils/vk_utils.h"
 
 #include <algorithm>

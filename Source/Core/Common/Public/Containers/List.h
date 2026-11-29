@@ -116,32 +116,32 @@ public:
         return Size() == 0;
     }
 
-    constexpr auto Data(this auto&& self) noexcept
+    [[nodiscard]] constexpr auto Data(this auto&& self) noexcept
     {
         return self.data_.data();
     }
 
-    constexpr decltype(auto) First(this auto&& self) noexcept
+    [[nodiscard]] constexpr decltype(auto) First(this auto&& self) noexcept
     {
         return self.data_.front();
     }
 
-    constexpr decltype(auto) Last(this auto&& self) noexcept
+    [[nodiscard]] constexpr decltype(auto) Last(this auto&& self) noexcept
     {
         return self.data_.back();
     }
 
-    constexpr decltype(auto) operator[](this auto&& self, IndexType index) noexcept
+    [[nodiscard]] constexpr decltype(auto) operator[](this auto&& self, IndexType index) noexcept
     {
         return self.data_[index];
     }
 
-    constexpr auto begin(this auto&& self) noexcept
+    [[nodiscard]] constexpr auto begin(this auto&& self) noexcept
     {
         return self.data_.begin();
     }
 
-    constexpr auto end(this auto&& self) noexcept
+    [[nodiscard]] constexpr auto end(this auto&& self) noexcept
     {
         return self.data_.end();
     }

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Logging/log.h"
+#include "Log.h"
 
 #ifndef WITH_LOG
 
@@ -23,9 +23,13 @@
 
 enum class ECheckSeverity
 {
+    // This must be treated before compiling in the release configuration
 	Warning,
+    // This must be treated immediately
 	Error,
+    // This must be treated immediately and the process can resume
 	Throw,
+    // This must terminate the process
 	Abort,
 };
 
@@ -41,7 +45,7 @@ consteval auto GetCheckSeverityLogSeverity(ECheckSeverity severity) noexcept
 	return ELogSeverity::Warning;
 }
 
-#define Check(Severity, Condition, Message, ...) do																			\
+#define Check(Condition, Severity, Message, ...) do																			\
     {																														\
         if (!(Condition))																									\
         {																													\
