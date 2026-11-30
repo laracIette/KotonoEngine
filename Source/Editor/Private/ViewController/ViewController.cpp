@@ -24,6 +24,7 @@ WidgetPtr WViewController::Build()
 	return (
 		UCreate<WButton>{}()
 		| Apply(&WButton::SetTint, Colors::Transparent)
+		| Apply(&WButton::SetCursorStyle, ECursorStyle::Default)
 		| Apply(&WButton::SetOnPressed, [this](EModifier) { isActive_ = true; })
 		| Apply(&WButton::SetOnReleased, [this](EModifier) { isActive_ = false; })
 		| Apply(&WButton::SetOnClicked, [this](EModifier) {

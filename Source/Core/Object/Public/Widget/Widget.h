@@ -4,15 +4,16 @@
 
 #include "Axis.h"
 #include "Bindable.h"
-#include <Button.h>
 #include <Color.h>
 #include "Containers/Set.h"
 #include "Containers/Span.h"
 #include "Expand.h"
 #include "Flex.h"
 #include "InputState.h"
-#include "Key.h"
+#include "Keyboard/Key.h"
 #include "Modifier.h"
+#include "Mouse/Button.h"
+#include "Mouse/CursorStyle.h"
 #include "types.h"
 #include "WidgetDisplaySettings.h"
 
@@ -72,11 +73,23 @@ protected:
 	virtual void OnUnfocused();
 	
 	virtual void OnActive();
-	virtual void OnInactive();
+    virtual void OnInactive();
+
+    void SetState(StateFunction const& function);
+
+    virtual auto GetCanCache() const -> b8;
+
+    auto GetShouldRefresh() const -> b8;
+    auto GetIsContentVisible() const -> b8;
+
+    void OnWidgetDisowned(WidgetPtr const& widget) const;
+
+    auto GetModelMatrix(glm::vec2 const& position, f32 angle, glm::vec2 const& size) const -> glm::mat4;
 
 public:
 	/// Start displaying the widget
 	virtual void Display(UWidgetDisplaySettings displaySettings);
+
 	/// Stop displaying the widget
 	virtual void Remove();
 
@@ -87,6 +100,8 @@ public:
 
 	virtual auto GetExpand() const -> EExpand;
 	virtual auto GetFlex() const -> EFlex;
+
+    virtual auto GetCursorStyle() const -> ECursorStyle;
 
 	virtual auto GetInterface() const -> UInterface*;
 
@@ -118,24 +133,13 @@ public:
 	Getter(glm::vec2, slotDisplaySettings_.position, Position);
 	Getter(glm::vec2, slotDisplaySettings_.bounds, Size);
 	Getter(f32, slotDisplaySettings_.bounds.x / slotDisplaySettings_.bounds.y, AspectRatio);
-	Getter(UScissor, slotDisplaySettings_.scissor, Scissor);
+    Getter(UScissor, slotDisplaySettings_.scissor, Scissor);
+
+    Setter(UPtr<KWidgetStyle_Class const>, StyleClass, StyleClass);
+    Setter(ECursorStyle, CursorStyle, CursorStyle);
 
 	GetterAndSetter(UColor, UColor, Tint, Tint);
 	GetterAndSetter(b8, UBindable<b8>, isVisible_, IsVisible);
-	
-	Setter(UPtr<KWidgetStyle_Class const>, StyleClass, StyleClass);
-
-protected:	
-	void SetState(StateFunction const& function);
-
-	virtual auto GetCanCache() const -> b8;
-	
-	auto GetShouldRefresh() const -> b8;
-	auto GetIsContentVisible() const -> b8;
-	
-	void OnWidgetDisowned(WidgetPtr const& widget) const;
-	
-	auto GetModelMatrix(glm::vec2 const& position, f32 angle, glm::vec2 const& size) const -> glm::mat4;
 
 private:
 	auto HasBuild() const -> b8;
@@ -148,9 +152,11 @@ private:
 protected:
 	/// The tint of the widget, this propagates to the widget's content
 	UColor Tint;
-	
+
 	UPtr<KWidgetStyle_Class const> StyleClass;
 	UObjectPtr<KWidgetStyle> Style;
+
+    ECursorStyle CursorStyle;
 
 private:
 	WidgetPtr build_;
@@ -158,15 +164,24 @@ private:
 	b8 isDirty_;
 	UBindable<b8> isVisible_;
 
+    /// The immediate upper widget in the widget tree
 	WritableProperty(WidgetPtr, parent_, Parent);
+
+    /// Triggers when the widget disowns a widget
 	WritableProperty(DisownCallback, onDisowned_, OnDisowned);
+
 	/// Whether visibility changes should propagate to the widget's content
 	WritableProperty(b8, propagateVisibility_, PropagateVisibility);
+
 	/// Whether the widget is currently displayed on screen
 	ReadonlyProperty(b8, isDisplayed_, IsDisplayed);
-	/// Whether the widget is currently focused by the controller
+
+	/// Whether the widget is currently focused by the input device
 	ReadonlyProperty(b8, isFocused_, IsFocused);
+
+    /// Whether the widget is part of the current active path
 	ReadonlyProperty(b8, isActive_, IsActive);
+
 	ReadonlyProperty(glm::vec2, contentSize_, ContentSize);
 	ReadonlyProperty(glm::mat4, modelMatrix_, ModelMatrix);
 	StateProperty(glm::vec2, expandWeight_, ExpandWeight);

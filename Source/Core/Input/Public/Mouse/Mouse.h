@@ -1,13 +1,20 @@
 #pragma once
+
 #include "Button.h"
+#include "Containers/Array.h"
+#include "Containers/Matrix.h"
+#include "CursorStyle.h"
+#include "enum_utils.h"
+#include "Event/Event.h"
 #include "InputState.h"
+#include "types.h"
+
 #include <glm/ext/vector_float2.hpp>
-#include <enum_utils.h>
-#include <Event/Event.h>
-#include <Containers/Matrix.h>
-#include <types.h>
 
 class UWindow;
+class GLFWcursor;
+
+inline constexpr size CURSOR_STYLE_COUNT{ 10 };
 
 class UMouse final
 {
@@ -28,6 +35,8 @@ public:
 
 	void HideCursor() const;
 	void ShowCursor() const;
+
+    void SetCursorStyle(ECursorStyle cursorStyle);
 
 	auto GetPreviousCursorPosition() const -> glm::vec2 { return previousCursorPosition_; }
 	auto GetCursorPosition() const -> glm::vec2 { return cursorPosition_; }
@@ -65,4 +74,7 @@ private:
 	EventButtonType eventButton_;
 
 	UMatrix<b8, BUTTON_COUNT, INPUT_STATE_COUNT> buttonStates_;
+
+    UArray<GLFWcursor*, CURSOR_STYLE_COUNT> cursorShapes_;
+    ECursorStyle cursorStyle_;
 };

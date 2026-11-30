@@ -8,12 +8,13 @@ target_compile_features(KotonoInput PUBLIC cxx_std_23)
 set_target_properties(KotonoInput PROPERTIES FOLDER "KotonoEngine/Core")
 
 set(KINPUT_PUBLIC_HEADERS
-    "Public/Button.h"
-    "Public/InputState.h"
-    "Public/Key.h"
-    "Public/Modifier.h"
     "Public/InputHoldAction/InputHoldAction.h"
+    "Public/InputState.h"
+    "Public/Keyboard/Key.h"
     "Public/Keyboard/Keyboard.h"
+    "Public/Modifier.h"
+    "Public/Mouse/Button.h"
+    "Public/Mouse/CursorStyle.h"
     "Public/Mouse/Mouse.h"
 )
 set(KINPUT_SOURCES

@@ -19,6 +19,7 @@ auto WVerticalSplitter::MakeSeparator() -> WidgetPtr
 		| (
 			UCreate<WButton>{}()
 			| Apply(&WButton::SetTint, Colors::White.WithValue(0.2f))
+			| Apply(&WButton::SetCursorStyle, ECursorStyle::ResizeVertical)
 			| Apply(&WButton::SetOnPressed, [this, separator](EModifier) {
 				auto const index{ ChildrenOwner->GetChildren().GetIndex(separator) };
 				

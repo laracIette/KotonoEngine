@@ -86,18 +86,24 @@ void UInterface::OnMouseMove(glm::vec2 const& delta, glm::vec2 const& position) 
 {
 	for (auto const& widget : activeWidgets_ | std::views::reverse)
 	{
-		if (widget && widget->OnMouseMove(delta, position) == INPUT_HANDLED)
-		{
-			return;
-		}
+	    if (Ensure(widget, Warning, "widget is null"))
+	    {
+	        if (widget->OnMouseMove(delta, position) == INPUT_HANDLED)
+	        {
+	            return;
+	        }
+	    }
 	}
 	
 	for (auto const& widget : focusedWidgets_ | std::views::reverse)
 	{
-		if (widget && widget->OnMouseMove(delta, position) == INPUT_HANDLED)
-		{
-			return;
-		}
+	    if (Ensure(widget, Warning, "widget is null"))
+	    {
+	        if (widget->OnMouseMove(delta, position) == INPUT_HANDLED)
+	        {
+	            return;
+	        }
+	    }
 	}
 }
 
@@ -138,6 +144,23 @@ void UInterface::OpenWidgetInWindow(glm::uvec2 const& windowExtent, UObjectPtr<W
 void UInterface::ClearPendingWindows()
 {
 	pendingWindows_.Clear();
+}
+
+auto UInterface::GetCursorStyle() const -> ECursorStyle
+{
+    for (auto const& widget : focusedWidgets_ | std::views::reverse)
+    {
+        if (Ensure(widget, Throw, "widget is null"))
+        {
+            auto const cursorStyle{ widget->GetCursorStyle() };
+            if (cursorStyle != ECursorStyle::Default)
+            {
+                return cursorStyle;
+            }
+        }
+    }
+
+    return ECursorStyle::Arrow;
 }
 
 void UInterface::UpdateFocusedWidgets(glm::vec2 const& cursorPosition)

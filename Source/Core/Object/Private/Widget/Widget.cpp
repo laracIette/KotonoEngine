@@ -28,6 +28,7 @@ WWidget::WWidget()
 	: Tint{ Colors::White }
 	, StyleClass{ KWidgetStyle_Class::Get() }
 	, Style{ nullptr }
+    , CursorStyle{ ECursorStyle::Default }
 	, build_{ nullptr }
 	, isDirty_{ false }
 	, isVisible_{ true }
@@ -93,6 +94,49 @@ void WWidget::OnInactive()
 {
 }
 
+void WWidget::SetState(StateFunction const& function)
+{
+    if (isDisplayed_)
+    {
+        Remove();
+    }
+
+    if (function)
+    {
+        function();
+    }
+
+    MarkDirty();
+}
+
+auto WWidget::GetCanCache() const -> b8
+{
+    return isVisible_.GetIsValue();
+}
+
+auto WWidget::GetShouldRefresh() const -> b8
+{
+    return isDirty_ || !GetCanCache();
+}
+
+auto WWidget::GetIsContentVisible() const -> b8
+{
+    return isVisible(slotDisplaySettings_) && (GetIsVisible() || !GetPropagateVisibility());
+}
+
+void WWidget::OnWidgetDisowned(WidgetPtr const& widget) const
+{
+    if (onDisowned_)
+    {
+        onDisowned_(widget);
+    }
+}
+
+auto WWidget::GetModelMatrix(glm::vec2 const& position, f32 angle, glm::vec2 const& size) const -> glm::mat4
+{
+    return ScaleMatrix(RotateMatrix(TranslateMatrix(glm::identity<glm::mat4>(), position), angle), size);
+}
+
 void WWidget::Display(UWidgetDisplaySettings displaySettings)
 {
 	CacheBuild();
@@ -144,39 +188,27 @@ void WWidget::Disown(WidgetPtr const& widget)
 
 auto WWidget::GetContentSize(glm::vec2 const& bounds) const -> glm::vec2
 {
-	if (HasBuild())
-	{
-		return build_->GetContentSize(bounds);
-	}
-
-	return bounds;
+	return HasBuild() ? build_->GetContentSize(bounds) : bounds;
 }
 
 auto WWidget::GetDesiredSize(glm::vec2 const& bounds) const -> glm::vec2
 {
-	if (HasBuild())
-	{
-		return build_->GetDesiredSize(bounds);
-	}
-	return { 0.0f, 0.0f };
+    return HasBuild() ? build_->GetDesiredSize(bounds) : glm::vec2{ 0.0f, 0.0f };
 }
 
 auto WWidget::GetExpand() const -> EExpand
 {
-	if (HasBuild())
-	{
-		return build_->GetExpand();
-	}
-	return EExpand::All;
+    return HasBuild() ? build_->GetExpand() : EExpand::All;
 }
 
 auto WWidget::GetFlex() const -> EFlex
 {
-	if (HasBuild())
-	{
-		return build_->GetFlex();
-	}
-	return EFlex::All;
+    return HasBuild() ? build_->GetFlex() : EFlex::All;
+}
+
+auto WWidget::GetCursorStyle() const -> ECursorStyle
+{
+    return HasBuild() ? build_->GetCursorStyle() : CursorStyle;
 }
 
 auto WWidget::GetInterface() const -> UInterface*
@@ -309,49 +341,6 @@ auto WWidget::GetIsPointHovering(glm::vec2 const& position) const -> b8
 {
 	return is_point_in_rect(position, GetScissor().offset, GetScissor().extent)
 		&& is_point_in_rect(position, GetPosition(), GetContentSize());
-}
-
-void WWidget::SetState(StateFunction const& function)
-{
-	if (isDisplayed_)
-	{
-		Remove();
-	}
-
-	if (function)
-	{
-		function();
-	}
-
-	MarkDirty();
-}
-
-auto WWidget::GetCanCache() const -> b8
-{
-	return isVisible_.GetIsValue();
-}
-
-auto WWidget::GetShouldRefresh() const -> b8
-{
-	return isDirty_ || !GetCanCache();
-}
-
-auto WWidget::GetIsContentVisible() const -> b8
-{
-	return isVisible(slotDisplaySettings_) && (GetIsVisible() || !GetPropagateVisibility());
-}
-
-void WWidget::OnWidgetDisowned(WidgetPtr const& widget) const
-{
-	if (onDisowned_)
-	{
-		onDisowned_(widget);
-	}
-}
-
-auto WWidget::GetModelMatrix(glm::vec2 const& position, f32 angle, glm::vec2 const& size) const -> glm::mat4
-{
-	return ScaleMatrix(RotateMatrix(TranslateMatrix(glm::identity<glm::mat4>(), position), angle), size);
 }
 
 bool WWidget::HasBuild() const

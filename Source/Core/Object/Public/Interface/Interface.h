@@ -11,6 +11,7 @@
 #include <string>
 
 enum class EButton : u8;
+enum class ECursorStyle : u8;
 enum class EKey : u8;
 enum class EInputState : u8;
 enum class EModifier : u8;
@@ -49,6 +50,8 @@ public:
 	
 	void OpenWidgetInWindow(glm::uvec2 const& windowExtent, UObjectPtr<WWidget> const& widget, std::string_view name);
 	void ClearPendingWindows();
+
+    auto GetCursorStyle() const -> ECursorStyle;
 
 	Getter(USpan<PendingWindow const>, pendingWindows_, PendingWindows);
 

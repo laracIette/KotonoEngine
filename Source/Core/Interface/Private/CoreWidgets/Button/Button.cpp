@@ -23,6 +23,7 @@ WButton::WButton()
 	, shadowOffset_{ 0.0f, 0.0f }
 {
 	StyleClass = KButtonStyle_Class::Get();
+    CursorStyle = ECursorStyle::PointingHand;
 }
 
 void WButton::Init()
@@ -44,6 +45,33 @@ void WButton::Init()
 		shadowOffset_ = buttonStyle->GetShadowOffset();
 		shadowColor_ = buttonStyle->GetShadowColor();
 	}
+}
+
+auto WButton::GetCanCache() const -> b8
+{
+    return Base::GetCanCache()
+        && isEnabled_.GetIsValue();
+}
+
+auto WButton::GetCursorStyle() const -> ECursorStyle
+{
+    return GetIsEnabled() ? CursorStyle : ECursorStyle::Default;
+}
+
+void WButton::PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint) const
+{
+    auto const& state { [this]() -> KButtonStyle::State const& {
+        if (!GetIsEnabled())	return disabledState_;
+        if (isPressed_)			return isActivated_ ? activatedPressedState_ : pressedState_;
+        if (GetIsFocused())		return isActivated_ ? activatedFocusedState_ : focusedState_;
+        return isActivated_ ? activatedNormalState_ : normalState_;
+    }() };
+
+    if (hasShadow_)
+    {
+        PopulateRenderGraphShadow(interfaceRenderGraph, tint, state);
+    }
+    PopulateRenderGraphImage(interfaceRenderGraph, tint, state);
 }
 
 auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier modifier) -> b8
@@ -147,22 +175,6 @@ auto WButton::OnMouseMove(glm::vec2 const& delta, glm::vec2 const& position) -> 
 	return INPUT_HANDLED;
 }
 
-void WButton::PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint) const
-{
-	auto const& state { [this]() -> KButtonStyle::State const& {
-		if (!GetIsEnabled())	return disabledState_;
-		if (isPressed_)			return isActivated_ ? activatedPressedState_ : pressedState_;
-		if (GetIsFocused())		return isActivated_ ? activatedFocusedState_ : focusedState_;
-		return isActivated_ ? activatedNormalState_ : normalState_;
-	}() };
-	
-	if (hasShadow_)
-	{
-		PopulateRenderGraphShadow(interfaceRenderGraph, tint, state);
-	}
-	PopulateRenderGraphImage(interfaceRenderGraph, tint, state);
-}
-
 void WButton::Activate()
 {
 	Check(isActivatable_, Warning, "button is not activatable");
@@ -199,12 +211,6 @@ void WButton::Deactivate()
 	{
 		onDeactivated_();
 	}
-}
-
-auto WButton::GetCanCache() const -> b8
-{
-	return Base::GetCanCache()
-		&& isEnabled_.GetIsValue();
 }
 
 void WButton::PopulateRenderGraphShadow(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint, KButtonStyle::State const& state) const

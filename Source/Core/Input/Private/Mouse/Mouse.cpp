@@ -9,6 +9,24 @@ static UMap<GLFWwindow*, std::function<void(EButton, i32)>> ButtonCallbacks{};
 static UMap<GLFWwindow*, std::function<void(glm::vec2)>> CursorPositionCallbacks{};
 static UMap<GLFWwindow*, std::function<void(glm::vec2)>> ScrollCallbacks{};
 
+static constexpr auto CursorStyleToGLFWCursorShape(ECursorStyle cursorStyle) noexcept -> i32
+{
+    switch (cursorStyle)
+    {
+    case ECursorStyle::Arrow: return GLFW_ARROW_CURSOR;
+    case ECursorStyle::IBeam: return GLFW_IBEAM_CURSOR;
+    case ECursorStyle::Crosshair: return GLFW_CROSSHAIR_CURSOR;
+    case ECursorStyle::PointingHand: return GLFW_POINTING_HAND_CURSOR;
+    case ECursorStyle::ResizeHorizontal: return GLFW_RESIZE_EW_CURSOR;
+    case ECursorStyle::ResizeVertical: return GLFW_RESIZE_NS_CURSOR;
+    case ECursorStyle::ResizeTopLeftBottomRight: return GLFW_RESIZE_NWSE_CURSOR;
+    case ECursorStyle::ResizeTopRightBottomLeft: return GLFW_RESIZE_NESW_CURSOR;
+    case ECursorStyle::ResizeAll: return GLFW_RESIZE_ALL_CURSOR;
+    case ECursorStyle::NotAllowed: return GLFW_NOT_ALLOWED_CURSOR;
+    default: return GLFW_ARROW_CURSOR;
+    }
+}
+
 static void mousebutton_callback_(GLFWwindow* window, i32 button, i32 action, i32 mods)
 {   
     auto const it{ ButtonCallbacks.Find(window) };
@@ -52,6 +70,12 @@ void UMouse::Init()
     ButtonCallbacks.TryEmplace(window_.GetGLFWWindow(), [this](EButton button, i32 action) { UpdateButton(button, action); });
     CursorPositionCallbacks.TryEmplace(window_.GetGLFWWindow(), [this](glm::vec2 const& position) { UpdateCursorPosition(position); });
     ScrollCallbacks.TryEmplace(window_.GetGLFWWindow(), [this](glm::vec2 const& delta) { UpdateScrollDelta(delta); });
+
+    for (u32 i{ 0 }; i < cursorShapes_.Size(); ++i)
+    {
+        auto const cursorStyle{ static_cast<ECursorStyle>(i) };
+        cursorShapes_[i] = glfwCreateStandardCursor(CursorStyleToGLFWCursorShape(cursorStyle));
+    }
 }
 
 void UMouse::Cleanup() const
@@ -59,6 +83,11 @@ void UMouse::Cleanup() const
     ButtonCallbacks.Remove(window_.GetGLFWWindow());
     CursorPositionCallbacks.Remove(window_.GetGLFWWindow());
     ScrollCallbacks.Remove(window_.GetGLFWWindow());
+
+    for (auto* cursorShape : cursorShapes_)
+    {
+        glfwDestroyCursor(cursorShape);
+    }
 }
 
 void UMouse::Update()
@@ -109,6 +138,19 @@ void UMouse::HideCursor() const
 void UMouse::ShowCursor() const
 {
     glfwSetInputMode(window_.GetGLFWWindow(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+}
+
+void UMouse::SetCursorStyle(ECursorStyle cursorStyle)
+{
+    if (cursorStyle == cursorStyle_)
+    {
+        return;
+    }
+
+    cursorStyle_ = cursorStyle;
+
+    auto const index{ static_cast<size>(cursorStyle) };
+    glfwSetCursor(window_.GetGLFWWindow(), cursorShapes_[index]);
 }
 
 void UMouse::UpdateButton(EButton button, i32 action)

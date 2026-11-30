@@ -1,7 +1,8 @@
 #pragma once
-#include <Widget/Widget.h>
+#include "Widget/Widget.h"
 
 #include "ButtonStyle.h"
+#include "Mouse/CursorStyle.h"
 
 #include "Button.generated.h"
 
@@ -19,26 +20,27 @@ public:
 	
 protected:
 	void Init() override;
+
+	auto GetCanCache() const -> b8 override;
 	
 public:
-	auto OnMouseButton(EButton button, EInputState inputState, EModifier modifier) -> b8 override;
-	auto OnMouseMove(glm::vec2 const& delta, glm::vec2 const& position) -> b8 override;
+    auto GetCursorStyle() const -> ECursorStyle override;
 
 	void PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint) const override;
+
+	auto OnMouseButton(EButton button, EInputState inputState, EModifier modifier) -> b8 override;
+	auto OnMouseMove(glm::vec2 const& delta, glm::vec2 const& position) -> b8 override;
 	
 	/// Activate if the button is deactivated and triggers the OnActivated event
 	void Activate();
 	
 	/// Deactivate if the button is activated and triggers the OnDeactivated event
 	void Deactivate();
-	
-	GetterAndSetter(b8, UBindable<b8>, isEnabled_, IsEnabled);
-	
+
 	Setter(UPtr<KButtonStyle_Class const>, StyleClass, StyleClass);
 
-protected:
-	auto GetCanCache() const -> b8 override;
-	
+	GetterAndSetter(b8, UBindable<b8>, isEnabled_, IsEnabled);
+
 private:
 	void PopulateRenderGraphShadow(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint, KButtonStyle::State const& state) const;
 	void PopulateRenderGraphImage(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint, KButtonStyle::State const& state) const;

@@ -68,6 +68,7 @@ void UWindowContext::Update(f32 deltaTime)
 	keyboard_.Update();
 
 	interface_->Update(deltaTime, mouse_.GetCursorPosition());
+    mouse_.SetCursorStyle(interface_->GetCursorStyle());
 }
 
 void UWindowContext::DrawFrame()
