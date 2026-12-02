@@ -278,7 +278,7 @@ void URenderer::CreateCommandPool(u32 frameIndex)
 	const VkCommandPoolCreateInfo poolInfo{
 		.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
 		.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
-		.queueFamilyIndex = queueFamilyIndices.graphicsFamily.value(),
+		.queueFamilyIndex = queueFamilyIndices.graphicsFamily.Value(),
 	};
 	VK_CHECK_THROW(
 		vkCreateCommandPool(device_.GetDevice(), &poolInfo, nullptr, &frameDatas_[frameIndex].commandPool),

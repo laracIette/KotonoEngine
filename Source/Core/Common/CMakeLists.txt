@@ -35,6 +35,7 @@ set(KCOMMON_PUBLIC_HEADERS
     "Public/Macros/Ensure.h"
     "Public/Macros/Log.h"
     "Public/Macros/Properties.h"
+    "Public/Optional.h"
     "Public/Path/Path.h"
 )
 set(KCOMMON_SOURCES

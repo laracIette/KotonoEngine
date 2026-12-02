@@ -10,13 +10,13 @@
 #include "Macros/Log.h"
 #include "Macros/Ensure.h"
 #include "Macros/Properties.h"
+#include "Optional.h"
 #include "Path/Path.h"
 #include "serialize_base/serialize_base.h"
 
 #include <concepts>
 #include <functional>
 #include <format>
-#include <optional>
 #include <ranges>
 #include <source_location>
 #include <string>
@@ -124,12 +124,12 @@ struct UCreate final
 {
 public:
 #ifndef NDEBUG
-	constexpr UCreate(std::optional<std::string> const& name = std::nullopt, std::source_location const& loc = std::source_location::current())
+	constexpr UCreate(UOptional<std::string> const& name = NullOpt, std::source_location const& loc = std::source_location::current())
 		: name_{ name }
 		, loc_{ loc }
 	{}
 #else
-	constexpr UCreate(std::optional<std::string> const& name = std::nullopt)
+	constexpr UCreate(UOptional<std::string> const& name = NullOpt)
 		: name_{ name }
 	{}
 #endif
@@ -141,9 +141,9 @@ public:
 		T* object{ new T{ std::forward<Args>(args)... } };
 		object->type_ = object->GetTypeName();
 			
-		if (name_.has_value())
+		if (name_.HasValue())
 		{
-			object->SetName(name_.value());
+			object->SetName(name_.Value());
 		}
 		else
 		{
@@ -160,7 +160,7 @@ public:
 	}
 
 private:
-	std::optional<std::string> name_;
+	UOptional<std::string> name_;
 
 #ifndef NDEBUG
 	std::source_location loc_;

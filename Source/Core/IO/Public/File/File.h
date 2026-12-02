@@ -2,13 +2,13 @@
 
 #include "Containers/List.h"
 #include "Containers/Span.h"
+#include "Optional.h"
 #include "Path/Path.h"
 #include "types.h"
 
 #include <chrono>
 #include <filesystem>
 #include <fstream>
-#include <optional>
 
 class UFile final
 {
@@ -38,7 +38,7 @@ public:
 	auto LastWriteTime() const -> std::chrono::file_clock::time_point;
 
 	/// Get the content of the file, for text files
-	auto ReadString() const -> std::optional<std::string>;
+	auto ReadString() const -> UOptional<std::string>;
 
 	/// Get the content of the file, for binary files
 	auto ReadBinary() const -> UList<u8>;

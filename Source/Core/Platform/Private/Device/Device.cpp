@@ -478,7 +478,7 @@ void UDevice::CreatePhysicalDevice(VkSurfaceKHR mainSurface)
 
 void UDevice::CreateDevice()
 {
-	std::unordered_set const uniqueQueueFamilies{ queueFamilyIndices_.graphicsFamily.value(), queueFamilyIndices_.presentFamily.value() };
+	std::unordered_set const uniqueQueueFamilies{ queueFamilyIndices_.graphicsFamily.Value(), queueFamilyIndices_.presentFamily.Value() };
 
 	constexpr f32 QUEUE_PRIORITY{ 1.0f };
 
@@ -557,8 +557,8 @@ void UDevice::CreateDevice()
 		"failed to create logical device!"
 	);
 
-	vkGetDeviceQueue(device_, queueFamilyIndices_.graphicsFamily.value(), 0, &graphicsQueue_);
-	vkGetDeviceQueue(device_, queueFamilyIndices_.presentFamily.value(), 0, &presentQueue_);
+	vkGetDeviceQueue(device_, queueFamilyIndices_.graphicsFamily.Value(), 0, &graphicsQueue_);
+	vkGetDeviceQueue(device_, queueFamilyIndices_.presentFamily.Value(), 0, &presentQueue_);
 }
 
 void UDevice::CreateAllocator()
@@ -581,7 +581,7 @@ void UDevice::CreateCommandPool()
 	const VkCommandPoolCreateInfo poolInfo{
 		.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
 		.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
-		.queueFamilyIndex = queueFamilyIndices_.graphicsFamily.value(),
+		.queueFamilyIndex = queueFamilyIndices_.graphicsFamily.Value(),
 	};
 
 	VK_CHECK_THROW(

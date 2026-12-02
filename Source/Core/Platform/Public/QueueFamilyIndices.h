@@ -1,12 +1,15 @@
 #pragma once
-#include <types.h>
-#include <optional>
+
+#include "Optional.h"
+#include "types.h"
+
 struct UQueueFamilyIndices final
 {
-	std::optional<u32> graphicsFamily;
-	std::optional<u32> presentFamily;
-	constexpr bool IsComplete() const noexcept
+	UOptional<u32> graphicsFamily;
+	UOptional<u32> presentFamily;
+
+	[[nodiscard]] constexpr auto IsComplete() const noexcept -> b8
 	{
-		return graphicsFamily.has_value() && presentFamily.has_value();
+		return graphicsFamily.HasValue() && presentFamily.HasValue();
 	}
 };

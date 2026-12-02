@@ -50,7 +50,7 @@ auto UFile::LastWriteTime() const -> std::chrono::file_clock::time_point
 	return std::filesystem::last_write_time(path_.ToPath());
 }
 
-auto UFile::ReadString() const -> std::optional<std::string>
+auto UFile::ReadString() const -> UOptional<std::string>
 {
     // Check if path exists.
     if (Ensure(Exists(), Warning, "Failed to find a file at {0}", path_.ToString()))
@@ -70,7 +70,7 @@ auto UFile::ReadString() const -> std::optional<std::string>
         }
     }
 
-    return std::nullopt;
+    return NullOpt;
 }
 
 auto UFile::ReadBinary() const -> UList<u8>

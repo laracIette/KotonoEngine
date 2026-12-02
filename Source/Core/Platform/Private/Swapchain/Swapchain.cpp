@@ -109,8 +109,8 @@ void USwapchain::CreateSwapchain()
 
 	Log(Info, "swap chain image count: {0}", imageCount);
 
-	UQueueFamilyIndices const& indices{ device_.GetQueueFamilyIndices() };
-	UArray const queueFamilyIndices{ indices.graphicsFamily.value(), indices.presentFamily.value() };
+	auto const& indices{ device_.GetQueueFamilyIndices() };
+	UArray const queueFamilyIndices{ indices.graphicsFamily.Value(), indices.presentFamily.Value() };
 
 	VkSharingMode imageSharingMode;
 	u32 queueFamilyIndexCount;
@@ -128,7 +128,7 @@ void USwapchain::CreateSwapchain()
 		pQueueFamilyIndices = VK_NULL_HANDLE;
 	}
 
-	VkSwapchainCreateInfoKHR const createInfo{
+    VkSwapchainCreateInfoKHR const createInfo{
 		.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
 		.surface = surface_.GetSurface(),
 

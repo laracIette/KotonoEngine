@@ -26,9 +26,9 @@ auto SSerializer::Deserialize(nlohmann::json& toJson, UPath const& fromPath) -> 
 	if (Ensure(!fromPath.IsEmpty(), Warning, "can't read data from empty path"))
 	{
 	    auto const content{ UFile{ fromPath }.ReadString() };
-	    if (Ensure(content.has_value(), Warning, "content is null"))
+	    if (Ensure(content.HasValue(), Warning, "content is null"))
 	    {
-	        std::istringstream stream{ content.value() };
+	        std::istringstream stream{ content.Value() };
 	        stream >> toJson;
 
 	        return true;
