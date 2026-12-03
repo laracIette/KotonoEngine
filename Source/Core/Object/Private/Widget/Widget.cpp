@@ -28,7 +28,7 @@ WWidget::WWidget()
 	: Tint{ Colors::White }
 	, StyleClass{ KWidgetStyle_Class::Get() }
 	, Style{ nullptr }
-    , CursorStyle{ ECursorStyle::Default }
+    , CursorStyle{ NullOpt }
 	, build_{ nullptr }
 	, isDirty_{ false }
 	, isVisible_{ true }
@@ -206,7 +206,7 @@ auto WWidget::GetFlex() const -> EFlex
     return HasBuild() ? build_->GetFlex() : EFlex::All;
 }
 
-auto WWidget::GetCursorStyle() const -> ECursorStyle
+auto WWidget::GetCursorStyle() const -> UOptional<ECursorStyle>
 {
     return HasBuild() ? build_->GetCursorStyle() : CursorStyle;
 }

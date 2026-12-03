@@ -53,9 +53,9 @@ auto WButton::GetCanCache() const -> b8
         && isEnabled_.GetIsValue();
 }
 
-auto WButton::GetCursorStyle() const -> ECursorStyle
+auto WButton::GetCursorStyle() const -> UOptional<ECursorStyle>
 {
-    return GetIsEnabled() ? CursorStyle : ECursorStyle::Default;
+    return GetIsEnabled() ? CursorStyle : NullOpt;
 }
 
 void WButton::PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint) const

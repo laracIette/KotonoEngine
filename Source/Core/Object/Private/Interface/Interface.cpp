@@ -153,9 +153,9 @@ auto UInterface::GetCursorStyle() const -> ECursorStyle
         if (Ensure(widget, Throw, "widget is null"))
         {
             auto const cursorStyle{ widget->GetCursorStyle() };
-            if (cursorStyle != ECursorStyle::Default)
+            if (cursorStyle.HasValue())
             {
-                return cursorStyle;
+                return cursorStyle.Value();
             }
         }
     }

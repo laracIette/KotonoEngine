@@ -101,7 +101,7 @@ public:
 	virtual auto GetExpand() const -> EExpand;
 	virtual auto GetFlex() const -> EFlex;
 
-    virtual auto GetCursorStyle() const -> ECursorStyle;
+    virtual auto GetCursorStyle() const -> UOptional<ECursorStyle>;
 
 	virtual auto GetInterface() const -> UInterface*;
 
@@ -136,7 +136,7 @@ public:
     Getter(UScissor, slotDisplaySettings_.scissor, Scissor);
 
     Setter(UPtr<KWidgetStyle_Class const>, StyleClass, StyleClass);
-    Setter(ECursorStyle, CursorStyle, CursorStyle);
+    Setter(UOptional<ECursorStyle>, CursorStyle, CursorStyle);
 
 	GetterAndSetter(UColor, UColor, Tint, Tint);
 	GetterAndSetter(b8, UBindable<b8>, isVisible_, IsVisible);
@@ -156,7 +156,7 @@ protected:
 	UPtr<KWidgetStyle_Class const> StyleClass;
 	UObjectPtr<KWidgetStyle> Style;
 
-    ECursorStyle CursorStyle;
+    UOptional<ECursorStyle> CursorStyle;
 
 private:
 	WidgetPtr build_;

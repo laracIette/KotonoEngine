@@ -4,8 +4,6 @@
 
 enum class ECursorStyle : u8
 {
-    // Don't override the cursor style
-    Default,
     Arrow,
     IBeam,
     Crosshair,

@@ -24,7 +24,7 @@ protected:
 	auto GetCanCache() const -> b8 override;
 	
 public:
-    auto GetCursorStyle() const -> ECursorStyle override;
+    auto GetCursorStyle() const -> UOptional<ECursorStyle> override;
 
 	void PopulateRenderGraph(UInterfaceRenderGraph& interfaceRenderGraph, UColor const& tint) const override;
 
