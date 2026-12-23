@@ -13,7 +13,8 @@ class WList final : public WWidgetContainer
 
 public:
 	WList();
-	
+	~WList() override;
+
 protected:
 	WidgetPtr Build() override;
 

@@ -49,4 +49,5 @@ target_include_directories(KotonoMath
 
 target_link_libraries(KotonoMath PUBLIC
     glm::glm
+    KotonoCommon
 )

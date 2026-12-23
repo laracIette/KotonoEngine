@@ -25,17 +25,17 @@ WidgetPtr WViewController::Build()
 		UCreate<WButton>{}()
 		| Apply(&WButton::SetTint, Colors::Transparent)
 		| Apply(&WButton::SetCursorStyle, NullOpt)
-		| Apply(&WButton::SetOnPressed, [this](EModifier) { isActive_ = true; })
-		| Apply(&WButton::SetOnReleased, [this](EModifier) { isActive_ = false; })
-		| Apply(&WButton::SetOnClicked, [this](EModifier) {
+		| Apply(&WButton::SetOnPressed, [this](WButton::InputEvent const&) { isActive_ = true; })
+		| Apply(&WButton::SetOnReleased, [this](WButton::InputEvent const&) { isActive_ = false; })
+		| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) {
 			if (UObjectPtr const sceneComponent{ GetScene()->GetRayIntersectSceneComponent(position_, rotation_ * WorldUpVector) })
 			{
 				GetScene()->SelectObject(sceneComponent->GetOwner());
 			}
 		})
-		| Apply(&WButton::SetOnDrag, [this](glm::vec2 const& delta, glm::vec2 const&) {
-			pitch_ -= delta.y * sensitivity_;
-            yaw_ += delta.x * sensitivity_;
+		| Apply(&WButton::SetOnDrag, [this](WButton::DragEvent const& event) {
+			pitch_ -= event.delta.y * sensitivity_;
+            yaw_ += event.delta.x * sensitivity_;
         
             // Clamp pitch to avoid flipping
             pitch_ = glm::clamp(pitch_, -glm::half_pi<f32>(), glm::half_pi<f32>());

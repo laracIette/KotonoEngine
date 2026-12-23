@@ -47,7 +47,7 @@ public:
     constexpr auto operator=(UOptional&&) noexcept -> UOptional& = default;
     constexpr auto operator=(UOptional const&) noexcept -> UOptional& = default;
 
-    [[nodiscard]] constexpr auto Value(this auto&& self) noexcept
+    [[nodiscard]] constexpr decltype(auto) Value(this auto&& self) noexcept
     {
         return self.value_;
     }

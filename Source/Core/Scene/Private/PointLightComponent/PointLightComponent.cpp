@@ -18,7 +18,7 @@ void KPointLightComponent::Spawn()
 
 void KPointLightComponent::PopulateRenderGraph(USceneRenderGraph& sceneRenderGraph, ESceneVisibility visibility) const
 {
-	if (has_flag(visibility, ESceneVisibility::PointLight))
+	if (UEnum{ visibility }.HasFlag(ESceneVisibility::PointLight))
 	{
 		sceneRenderGraph.pointLightDatas.Add({
 			.position = GetAbsolutePosition(),

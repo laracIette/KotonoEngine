@@ -1,4 +1,7 @@
 #pragma once
+
+#include "types.h"
+
 #include <cmath>
 #include <concepts>
 #include <glm/common.hpp>
@@ -48,23 +51,21 @@ constexpr auto px_to_ndc_pos(glm::vec2 const& px, glm::vec2 const& bounds) noexc
 }
 
 template<std::floating_point T>
-inline auto round(T v, int digits) noexcept -> T
+inline auto round(T v, i32 digits) noexcept -> T
 {
     T const factor{ static_cast<T>(std::pow(T{ 10 }, digits)) };
     return std::round(v * factor) / factor;
 }
 
 template<std::floating_point T>
-constexpr auto clamp01(T v) noexcept -> T
+constexpr auto Clamp(T v, T min = T{ 0 }, T max = T{ 1 }) noexcept -> T
 {
-    constexpr T min{ 0 };
-    constexpr T max{ 1 };
     return std::min(std::max(min, v), max);
 }
 
-inline auto calculate_reverse_z_infinite_perspective(float fovY, float aspect, float zNear) noexcept -> glm::mat4
+inline auto calculate_reverse_z_infinite_perspective(f32 fovY, f32 aspect, f32 zNear) noexcept -> glm::mat4
 {
-    float const f{ 1.0f / std::tan(fovY / 2.0f) };
+    f32 const f{ 1.0f / std::tan(fovY / 2.0f) };
 
     glm::mat4 result{ 0.0f }; // Initialize all elements to 0
 
@@ -91,7 +92,7 @@ constexpr auto forward_vector(glm::quat const& quat) -> glm::vec3
     return quat * WorldForwardVector;
 }
 
-inline auto rayIntersectSphere(glm::vec3 const& rayStart, glm::vec3 const& rayDirection, glm::vec3 const& spherePosition, float sphereRadius) noexcept -> bool
+inline auto rayIntersectSphere(glm::vec3 const& rayStart, glm::vec3 const& rayDirection, glm::vec3 const& spherePosition, f32 sphereRadius) noexcept -> bool
 {
 	glm::vec3 intersectPosition;
 	glm::vec3 intersectNormal;

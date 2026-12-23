@@ -21,7 +21,7 @@ void KDirectionalLightComponent::Spawn()
 
 void KDirectionalLightComponent::PopulateRenderGraph(USceneRenderGraph& sceneRenderGraph, ESceneVisibility visibility) const
 {
-	if (has_flag(visibility, ESceneVisibility::DirectionalLight))
+	if (UEnum{ visibility }.HasFlag(ESceneVisibility::DirectionalLight))
 	{
 		sceneRenderGraph.directionalLightDatas.Add({
 			.direction = ForwardVector(),

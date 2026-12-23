@@ -28,13 +28,13 @@ auto WSelectableListItem::Build() -> WidgetPtr
 			| (
 			    UCreate<WButton>{}()
 			    | Apply(&WButton::SetStyleClass, buttonStyleClass_)
-			    | Apply(&WButton::SetOnClicked, [this](EModifier modifier) {
+			    | Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const& event) {
 			        if (onClicked_)
                     {
-                        onClicked_(modifier);
+                        onClicked_(event.modifier);
 			        }
 
-			        if (modifier == EModifier::Control)
+			        if (event.modifier == EModifier::Control)
 			        {
 			            lastClickTime_ = 0.0f;
 			        }

@@ -39,7 +39,7 @@ WidgetPtr WDetachable::Build()
 						| Apply(&WBox::SetSize, glm::vec2{ 20.0f, 20.0f })
 						| (
 							UCreate<WButton>{}()
-							| Apply(&WButton::SetOnClicked, [this](EModifier) { Detach(); })
+							| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) { Detach(); })
 						)
 					)
 					| (
@@ -47,7 +47,7 @@ WidgetPtr WDetachable::Build()
 						| Apply(&WBox::SetSize, glm::vec2{ 20.0f, 20.0f })
 						| (
 							UCreate<WButton>{}()
-							| Apply(&WButton::SetOnClicked, [this](EModifier) { Delete(Ptr()); })
+							| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) { Delete(Ptr()); })
 							| Apply(&WButton::SetStyleClass, KDetachableCloseButtonStyle_Class::Get())
 						)
 					)

@@ -10,6 +10,9 @@ ABSTRACT class WChildOwner : public WWidget
 	GENERATED()
 
 public:
+    using WWidget::GetContentSize;
+
+public:
 	WChildOwner();
 	~WChildOwner() override;
 

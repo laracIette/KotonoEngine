@@ -53,7 +53,7 @@ void KMeshComponent::Despawn()
 
 void KMeshComponent::PopulateRenderGraph(USceneRenderGraph& sceneRenderGraph, ESceneVisibility visibility) const
 {
-    if (has_flag(visibility, ESceneVisibility::Mesh))
+    if (UEnum{ visibility }.HasFlag(ESceneVisibility::Mesh))
     {
         auto const modelMatrix{ ModelMatrix() };
         sceneRenderGraph.drawDatas.Add({

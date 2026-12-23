@@ -111,7 +111,9 @@ auto WObjectProperties::Build() -> WidgetPtr
                             | Apply(&WAlign::SetExpandWeight, glm::vec2{ 0.1f, 1.0f })
                             | (
                                 UCreate<WButton>{}()
-                                | Apply(&WButton::SetOnClicked, [variable, variablePtr](EModifier) { ResetValue(variable.type, variablePtr); })
+                                | Apply(&WButton::SetOnClicked, [variable, variablePtr](WButton::InputEvent const&) {
+                                    ResetValue(variable.type, variablePtr);
+                                })
                             )
                         )
                     )

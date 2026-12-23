@@ -9,17 +9,32 @@
 /// Set the widget's bounds as interactable
 class WButton final : public WWidget
 {
-	GENERATED()
+    GENERATED()
 
 public:
-    using InputCallback = Callback<EModifier>;
-	using DragCallback = Callback<glm::vec2, glm::vec2>;
+    struct DragEvent
+    {
+        glm::vec2 position;
+        glm::vec2 delta;
+        glm::vec2 total;
+    };
+
+    struct InputEvent
+    {
+        EModifier modifier;
+    };
+
+public:
+    using InputCallback = Callback<InputEvent>;
+	using DragCallback = Callback<DragEvent>;
 	
 public:
 	WButton();
 	
 protected:
 	void Init() override;
+
+	void OnStyleChanged() override;
 
 	auto GetCanCache() const -> b8 override;
 	

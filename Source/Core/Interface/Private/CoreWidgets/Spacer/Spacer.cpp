@@ -11,11 +11,11 @@ glm::vec2 WSpacer::GetContentSize(glm::vec2 const& bounds) const
 {
 	glm::vec2 size{ bounds };
 
-	if (has_flag(axis_, EAxis::Horizontal))
+	if (UEnum{ axis_ }.HasFlag(EAxis::Horizontal))
 	{
 		size.y = 0.0f;
 	}
-	if (has_flag(axis_, EAxis::Vertical))
+	if (UEnum{ axis_ }.HasFlag(EAxis::Vertical))
 	{
 		size.x = 0.0f;
 	}

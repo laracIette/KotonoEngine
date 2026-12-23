@@ -26,7 +26,7 @@ WidgetPtr WDefaultSceneContext::Build()
 					| (
 						UCreate<WButton>{}()
 						| Apply(&WButton::SetIsEnabled, [this]() { return GetScene()->GetIsGameStopped(); })
-						| Apply(&WButton::SetOnClicked, [this](EModifier) { GetScene()->Serialize(); })
+						| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) { GetScene()->Serialize(); })
 					)
 					| (
 						UCreate<WAlign>{}()

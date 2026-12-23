@@ -1,4 +1,6 @@
 set(CLASS_PUBLIC_HEADERS
+    "Public/CoreWidgets/Infinite/Infinite.h"
+    "Public/CoreWidgets/Scrollable/ScrollableStyle.h"
     "Public/WidgetContainer/WidgetContainer.h"
     "Public/ChildOwner/ChildOwner.h"
     "Public/ChildrenOwner/ChildrenOwner.h"
@@ -28,11 +30,19 @@ set(CLASS_PUBLIC_HEADERS
 )
 
 set(CLASS_PRIVATE_HEADERS
+    "Private/CoreWidgets/Scrollable/HorizontalScrollbar.h"
+    "Private/CoreWidgets/Scrollable/VerticalScrollbar.h"
+    "Private/CoreWidgets/Scrollable/Scrollbar.h"
     "Private/HorizontalWrapListBody/HorizontalWrapListBody.h"
     "Private/ListBody/ListBody.h"
 )
 
 set(CLASS_SOURCES
+    "Private/CoreWidgets/Scrollable/HorizontalScrollbar.cpp"
+    "Private/CoreWidgets/Scrollable/VerticalScrollbar.cpp"
+    "Private/CoreWidgets/Scrollable/Scrollbar.cpp"
+    "Private/CoreWidgets/Infinite/Infinite.cpp"
+    "Private/CoreWidgets/Scrollable/ScrollableStyle.cpp"
     "Private/WidgetContainer/WidgetContainer.cpp"
     "Private/ChildOwner/ChildOwner.cpp"
     "Private/ChildrenOwner/ChildrenOwner.cpp"

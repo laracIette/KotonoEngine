@@ -43,7 +43,12 @@
                 "Public/CoreWidgets/Switcher/Switcher.h",
                 "Public/CoreWidgets/Text/Text.h",
                 "Public/CoreWidgets/Wrap/Wrap.h",
-                "Public/WidgetContainer/WidgetContainer.h"
+                "Public/WidgetContainer/WidgetContainer.h",
+                "Public/CoreWidgets/Scrollable/ScrollableStyle.h",
+                "Public/CoreWidgets/Infinite/Infinite.h",
+                "Private/CoreWidgets/Scrollable/Scrollbar.h",
+                "Private/CoreWidgets/Scrollable/VerticalScrollbar.h",
+                "Private/CoreWidgets/Scrollable/HorizontalScrollbar.h"
             ]
         },
         {

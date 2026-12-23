@@ -9,12 +9,25 @@ WidgetPtr WValueSlider::Build()
 		UCreate<WStack>{}()
 		| (
 			UCreate<WButton>{}()
-			| Apply(&WButton::SetOnDrag, [this](glm::vec2 const& delta, glm::vec2 const&) { if (onSlide_) onSlide_(delta.x); })
+			| Apply(&WButton::SetCursorStyle, ECursorStyle::ResizeHorizontal)
+			| Apply(&WButton::SetOnDrag, [this](WButton::DragEvent const& event) {
+			    if (onSlide_)
+			    {
+			        onSlide_(event.delta.x);
+			    }
+			})
 		)
 		| (
 			UCreate<WInputTextBox>{}()
-			| Apply(&WInputTextBox::SetValueToString, [this]() { return valueToString_ ? valueToString_() : ""; })
-			| Apply(&WInputTextBox::SetOnTextChanged, [this](std::string_view text) { if (onTextChanged_) onTextChanged_(text); })
+			| Apply(&WInputTextBox::SetValueToString, [this]() {
+			    return valueToString_ ? valueToString_() : "";
+			})
+			| Apply(&WInputTextBox::SetOnTextChanged, [this](std::string_view text) {
+			    if (onTextChanged_)
+			    {
+			        onTextChanged_(text);
+			    }
+			})
 		)
 	);
 }

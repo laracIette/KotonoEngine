@@ -9,6 +9,7 @@
 #include "CoreWidgets/Expanded/Expanded.h"
 #include "CoreWidgets/HorizontalWrapList/HorizontalWrapList.h"
 #include "CoreWidgets/Image/Image.h"
+#include "CoreWidgets/Infinite/Infinite.h"
 #include "CoreWidgets/List/List.h"
 #include "CoreWidgets/Offset/Offset.h"
 #include "CoreWidgets/Padding/Padding.h"

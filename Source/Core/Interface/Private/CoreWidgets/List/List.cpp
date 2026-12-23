@@ -9,6 +9,12 @@ WList::WList()
 	body_ = UCreate<WListBody>{ "List Body" }();
 }
 
+WList::~WList()
+{
+    Delete(scrollable_);
+    Delete(body_);
+}
+
 WidgetPtr WList::Build()
 {
 	return (

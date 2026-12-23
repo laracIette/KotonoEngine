@@ -60,8 +60,11 @@ public:
 	~WWidget() override;
 
 protected:
+    /// Called right before Build()
+    virtual void Setup();
+
 	/// Create the widget tree to display
-	virtual WidgetPtr Build();
+	virtual auto Build() -> WidgetPtr;
 	
 	/// Called right after Build()
 	virtual void Init();
@@ -74,6 +77,8 @@ protected:
 	
 	virtual void OnActive();
     virtual void OnInactive();
+
+    virtual void OnStyleChanged();
 
     void SetState(StateFunction const& function);
 
@@ -129,7 +134,7 @@ public:
 	auto GetHasFlex(EFlex flex) const -> b8;
 	auto GetHasExpand(EExpand expand) const -> b8;
 	auto GetIsPointHovering(glm::vec2 const& position) const -> b8;
-	
+
 	Getter(glm::vec2, slotDisplaySettings_.position, Position);
 	Getter(glm::vec2, slotDisplaySettings_.bounds, Size);
 	Getter(f32, slotDisplaySettings_.bounds.x / slotDisplaySettings_.bounds.y, AspectRatio);
@@ -154,7 +159,7 @@ protected:
 	UColor Tint;
 
 	UPtr<KWidgetStyle_Class const> StyleClass;
-	UObjectPtr<KWidgetStyle> Style;
+	UObjectPtr<KWidgetStyle const> Style;
 
     UOptional<ECursorStyle> CursorStyle;
 

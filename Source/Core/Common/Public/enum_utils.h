@@ -1,5 +1,7 @@
 #pragma once
-#include <type_traits>
+
+#include "type_traits.h"
+
 #include <utility>
 
 template <typename T>
@@ -75,8 +77,17 @@ constexpr TInt operator<<(TInt left, TEnum right) noexcept
     return left << r;
 }
 
-template <ScopedEnum T>
-constexpr bool has_flag(T value, T flag) noexcept
+template <ScopedEnum TEnum>
+class UEnum final
 {
-    return (value & flag) == flag;
-}
+public:
+    explicit constexpr UEnum(TEnum value) noexcept : value_{ value } {}
+
+    [[nodiscard]] constexpr auto HasFlag(TEnum flag) const noexcept -> b8
+    {
+        return (value_ & flag) == flag;
+    }
+
+private:
+    TEnum value_;
+};

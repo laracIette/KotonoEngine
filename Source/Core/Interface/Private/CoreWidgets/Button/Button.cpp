@@ -23,6 +23,7 @@ WButton::WButton()
 	, shadowOffset_{ 0.0f, 0.0f }
 {
 	StyleClass = KButtonStyle_Class::Get();
+
     CursorStyle = ECursorStyle::PointingHand;
 }
 
@@ -31,19 +32,24 @@ void WButton::Init()
 	Base::Init();
 	
 	isActivated_ = startActivated_;
-	
-	if (UObjectPtr const buttonStyle{ TryCast<KButtonStyle>(Style) })
+}
+
+void WButton::OnStyleChanged()
+{
+	Base::OnStyleChanged();
+
+	if (UObjectPtr const style{ TryCast<KButtonStyle const>(Style) })
 	{
-		disabledState_ = buttonStyle->GetDisabledState();
-		normalState_ = buttonStyle->GetNormalState();
-		focusedState_ = buttonStyle->GetFocusedState();
-		pressedState_ = buttonStyle->GetPressedState();
-		activatedNormalState_ = buttonStyle->GetActivatedNormalState();
-		activatedFocusedState_ = buttonStyle->GetActivatedFocusedState();
-		activatedPressedState_ = buttonStyle->GetActivatedPressedState();
-		hasShadow_ = buttonStyle->GetHasShadow();
-		shadowOffset_ = buttonStyle->GetShadowOffset();
-		shadowColor_ = buttonStyle->GetShadowColor();
+		disabledState_ = style->GetDisabledState();
+		normalState_ = style->GetNormalState();
+		focusedState_ = style->GetFocusedState();
+		pressedState_ = style->GetPressedState();
+		activatedNormalState_ = style->GetActivatedNormalState();
+		activatedFocusedState_ = style->GetActivatedFocusedState();
+		activatedPressedState_ = style->GetActivatedPressedState();
+		hasShadow_ = style->GetHasShadow();
+		shadowOffset_ = style->GetShadowOffset();
+		shadowColor_ = style->GetShadowColor();
 	}
 }
 
@@ -95,7 +101,7 @@ auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier mo
 
 		if (onPressed_)
 		{
-			onPressed_(modifier);
+			onPressed_({ modifier });
 		}
 
 		if (isActivatable_)
@@ -131,7 +137,7 @@ auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier mo
 
 		if (onReleased_)
 		{
-			onReleased_(modifier);
+			onReleased_({ modifier });
 		}
 
 		if (!GetIsFocused())
@@ -141,7 +147,7 @@ auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier mo
 		
 		if (onClicked_)
 		{
-			onClicked_(modifier);
+			onClicked_({ modifier });
 		}
 
 		return INPUT_HANDLED;
@@ -169,7 +175,7 @@ auto WButton::OnMouseMove(glm::vec2 const& delta, glm::vec2 const& position) -> 
 	
 	if (onDrag_)
 	{
-		onDrag_(delta, position - pressedCursorPosition_);
+		onDrag_({ position, delta, position - pressedCursorPosition_ });
 	}
 
 	return INPUT_HANDLED;

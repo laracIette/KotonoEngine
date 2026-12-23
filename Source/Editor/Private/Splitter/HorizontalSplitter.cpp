@@ -20,7 +20,7 @@ auto WHorizontalSplitter::MakeSeparator() -> WidgetPtr
 			UCreate<WButton>{}()
 			| Apply(&WButton::SetTint, Colors::White.WithValue(0.2f))
 			| Apply(&WButton::SetCursorStyle, ECursorStyle::ResizeHorizontal)
-			| Apply(&WButton::SetOnPressed, [this, separator](EModifier) {
+			| Apply(&WButton::SetOnPressed, [this, separator](WButton::InputEvent const&) {
 				auto const index{ ChildrenOwner->GetChildren().GetIndex(separator) };
 				
 				auto const precedingView{ ChildrenOwner->GetChildren() | std::views::take(index) | std::views::reverse };
@@ -53,13 +53,13 @@ auto WHorizontalSplitter::MakeSeparator() -> WidgetPtr
 					Check(next_, Throw, "next_ is null");
 				}
 			})
-			| Apply(&WButton::SetOnDrag, [this](glm::vec2 const&, glm::vec2 const& total) {
+			| Apply(&WButton::SetOnDrag, [this](WButton::DragEvent const& event) {
 				if (Ensure(previous_ && next_, Warning, "previous_ or next_ is null"))
 				{
 				    auto const expandWeight{ previous_->GetExpandWeight().x + next_->GetExpandWeight().x };
                     auto const combinedWidth{ previous_->GetSize().x + next_->GetSize().x };
 
-                    auto const newWidth{ std::clamp(startPreviousWidth_ + total.x, 1.0f, combinedWidth - 1.0f) };
+                    auto const newWidth{ std::clamp(startPreviousWidth_ + event.total.x, 1.0f, combinedWidth - 1.0f) };
                     auto const newWeight{ newWidth / startPreviousWidth_ * startPreviousWeight_ };
 
                     previous_->SetExpandWeight({ newWeight, 1.0f });

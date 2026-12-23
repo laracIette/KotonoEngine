@@ -30,6 +30,7 @@ WWidget::WWidget()
 	, Style{ nullptr }
     , CursorStyle{ NullOpt }
 	, build_{ nullptr }
+    , slotDisplaySettings_{}
 	, isDirty_{ false }
 	, isVisible_{ true }
 	, parent_{ nullptr }
@@ -37,6 +38,8 @@ WWidget::WWidget()
 	, isDisplayed_{ false }
 	, isFocused_{ false }
 	, isActive_{ false }
+    , contentSize_{}
+    , modelMatrix_{}
 	, expandWeight_{ 1.0f, 1.0f }
 {
 }
@@ -57,17 +60,27 @@ WWidget::~WWidget()
 	Delete(Style);
 }
 
-WidgetPtr WWidget::Build()
+void WWidget::Setup()
+{
+    if (StyleClass)
+    {
+        Style = StyleClass->Instantiate<KWidgetStyle>();
+    }
+    else
+    {
+        Style = nullptr;
+    }
+
+    OnStyleChanged();
+}
+
+auto WWidget::Build() -> WidgetPtr
 {
 	return Ptr();
 }
 
 void WWidget::Init()
 {
-	if (StyleClass)
-	{
-		Style = StyleClass->Instantiate<KWidgetStyle>();
-	}
 }
 
 void WWidget::OnDisplayed()
@@ -94,13 +107,12 @@ void WWidget::OnInactive()
 {
 }
 
+void WWidget::OnStyleChanged()
+{
+}
+
 void WWidget::SetState(StateFunction const& function)
 {
-    if (isDisplayed_)
-    {
-        Remove();
-    }
-
     if (function)
     {
         function();
@@ -262,6 +274,11 @@ void WWidget::Refresh()
 {
 	if (GetShouldRefresh())
 	{
+	    if (isDisplayed_)
+	    {
+	        Remove();
+	    }
+
 		isDirty_ = false;
 
 		if (isVisible_)
@@ -279,6 +296,7 @@ void WWidget::CacheBuild()
 {
 	if (!build_)
 	{
+	    Setup();
 		build_ = Build();
 		if (HasBuild())
 		{
@@ -329,12 +347,12 @@ auto WWidget::GetClassPath() const -> std::string
 
 auto WWidget::GetHasFlex(EFlex flex) const -> b8
 {
-	return has_flag(GetFlex(), flex);
+	return UEnum{ GetFlex() }.HasFlag(flex);
 }
 
 auto WWidget::GetHasExpand(EExpand expand) const -> b8
 {	
-	return has_flag(GetExpand(), expand);
+	return UEnum{ GetExpand() }.HasFlag(expand);
 }
 
 auto WWidget::GetIsPointHovering(glm::vec2 const& position) const -> b8

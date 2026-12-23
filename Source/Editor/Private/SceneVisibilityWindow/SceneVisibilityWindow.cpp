@@ -58,7 +58,7 @@ WidgetPtr WSceneVisibilityWindow::Build()
                             FIELDS 
                             | std::views::transform([this](VisibilityField const& field) {
                                 return (
-                                    UCreate<WSceneVisibilityField>{}(field.visibility, field.name, has_flag(sceneVisibility_, field.visibility))
+                                    UCreate<WSceneVisibilityField>{}(field.visibility, field.name, UEnum{ sceneVisibility_ }.HasFlag(field.visibility))
                                     | Apply(&WSceneVisibilityField::SetOnVisibilityChanged, [this](ESceneVisibility field, b8 isActive) {
                                         sceneVisibility_ = isActive
                                             ? sceneVisibility_ | field

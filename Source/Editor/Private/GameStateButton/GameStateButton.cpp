@@ -30,7 +30,7 @@ WidgetPtr WGameStateButton::Build()
                 UCreate<WButton>{ "Play Pause Button" }()
                 | Apply(&WButton::SetStyleClass, KGameStateStopButtonStyle_Class::Get())
                 | Apply(&WButton::SetIsEnabled, [this]() { return !GetScene()->GetIsGameStopped(); })
-                | Apply(&WButton::SetOnClicked, [this, playPauseButton](EModifier) {
+                | Apply(&WButton::SetOnClicked, [this, playPauseButton](WButton::InputEvent const&) {
                     playPauseButton->Deactivate();
                     GetScene()->StopGame();
                 })

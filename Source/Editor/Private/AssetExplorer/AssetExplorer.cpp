@@ -29,7 +29,9 @@ auto WAssetExplorer::Build() -> WidgetPtr
 					UCreate<WStack>{}()
 					| (
 						UCreate<WButton>{ "Directory Up Button" }()
-						| Apply(&WButton::SetOnClicked, [this](EModifier) { Push(currentDirectory_.Directory()); })
+						| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) {
+						    Push(currentDirectory_.Directory());
+						})
 					)
 					| (
 						UCreate<WText>{ "Directory Up Text" }()
@@ -45,7 +47,9 @@ auto WAssetExplorer::Build() -> WidgetPtr
 					| (
 						UCreate<WButton>{ "Directory Prev Button" }()
 						| Apply(&WButton::SetIsEnabled, [this]() { return CanNavigatePrevious(); })
-						| Apply(&WButton::SetOnClicked, [this](EModifier) { NavigatePrevious(); })
+						| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) {
+						    NavigatePrevious();
+						})
 					)
 					| (
 						UCreate<WText>{ "Directory Prev Text" }()
@@ -61,7 +65,9 @@ auto WAssetExplorer::Build() -> WidgetPtr
 					| (
 						UCreate<WButton>{ "Directory Next Button" }()
 						| Apply(&WButton::SetIsEnabled, [this]() { return CanNavigateNext(); })
-						| Apply(&WButton::SetOnClicked, [this](EModifier) { NavigateNext(); })
+						| Apply(&WButton::SetOnClicked, [this](WButton::InputEvent const&) {
+						    NavigateNext();
+						})
 					)
 					| (
 						UCreate<WText>{ "Directory Next Text" }()

@@ -14,11 +14,11 @@ glm::vec2 WWrap::GetContentSize(glm::vec2 const& bounds) const
 	if (GetChild())
 	{
 		auto const childDesiredSize{ GetChild()->GetDesiredSize(bounds) };
-		if (has_flag(axis_, EAxis::Horizontal))
+		if (UEnum{ axis_ }.HasFlag(EAxis::Horizontal))
 		{
 			newBounds.x = std::min(bounds.x, childDesiredSize.x);
 		}
-		if (has_flag(axis_, EAxis::Vertical))
+		if (UEnum{ axis_ }.HasFlag(EAxis::Vertical))
 		{
 			newBounds.y = std::min(bounds.y, childDesiredSize.y);
 		}
@@ -47,11 +47,11 @@ auto WWrap::GetChildDisplaySettings(UWidgetDisplaySettings displaySettings) cons
 	if (GetChild())
 	{
 		auto const childDesiredSize{ GetChild()->GetDesiredSize(displaySettings.bounds) };
-		if (has_flag(axis_, EAxis::Horizontal))
+		if (UEnum{ axis_ }.HasFlag(EAxis::Horizontal))
 		{
 			displaySettings.bounds.x = std::min(displaySettings.bounds.x, childDesiredSize.x);
 		}
-		if (has_flag(axis_, EAxis::Vertical))
+		if (UEnum{ axis_ }.HasFlag(EAxis::Vertical))
 		{
 			displaySettings.bounds.y = std::min(displaySettings.bounds.y, childDesiredSize.y);
 		}
