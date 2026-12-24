@@ -5,7 +5,7 @@
 
 #include "ScrollableStyle.generated.h"
 
-class KScrollableStyle final : public KWidgetStyle
+class KScrollableStyle : public KWidgetStyle
 {
     GENERATED()
 

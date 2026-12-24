@@ -29,6 +29,9 @@ WScrollable::~WScrollable()
 
 auto WScrollable::Build() -> WidgetPtr
 {
+    auto const hasHorizontalScrollbar{ horizontalScrollbarStyle_.HasValue() };
+    auto const hasVerticalScrollbar{ verticalScrollbarStyle_.HasValue() };
+
     auto const& [horizontalThickness, horizontalColor] { horizontalScrollbarStyle_.Value() };
     auto const& [verticalThickness, verticalColor] { verticalScrollbarStyle_.Value() };
 
@@ -49,27 +52,35 @@ auto WScrollable::Build() -> WidgetPtr
                 )
             )
             | (
-                verticalScrollbar_
-                | Apply(&WScrollbar::SetThickness, verticalThickness)
-                | Apply(&WScrollbar::SetTint, verticalColor)
-                | Apply(&WScrollbar::SetOnScroll, [this](f32 delta) {
-                    Check(bounds_, Throw, "bounds_ is null");
-                    Check(verticalScrollbar_, Throw, "verticalScrollbar_ is null");
-                    delta *= bounds_->GetContentSize().y / verticalScrollbar_->GetSize().y;
-                    Scroll({ 0.0f, delta });
-                })
+                hasVerticalScrollbar ? (
+                    verticalScrollbar_
+                    | Apply(&WScrollbar::SetThickness, verticalThickness)
+                    | Apply(&WScrollbar::SetTint, verticalColor)
+                    | Apply(&WScrollbar::SetOnScroll, [this](f32 delta) {
+                        Check(bounds_, Throw, "bounds_ is null");
+                        Check(verticalScrollbar_, Throw, "verticalScrollbar_ is null");
+                        delta *= bounds_->GetContentSize().y / verticalScrollbar_->GetSize().y;
+                        Scroll({ 0.0f, delta });
+                    })
+                ) : (
+                    nullptr
+                )
             )
         )
         | (
-            horizontalScrollbar_
-            | Apply(&WScrollbar::SetThickness, horizontalThickness)
-            | Apply(&WScrollbar::SetTint, horizontalColor)
-            | Apply(&WScrollbar::SetOnScroll, [this](f32 delta) {
-                Check(bounds_, Throw, "bounds_ is null");
-                Check(horizontalScrollbar_, Throw, "horizontalScrollbar_ is null");
-                delta *= bounds_->GetContentSize().x / horizontalScrollbar_->GetSize().x;
-                Scroll({ delta, 0.0f });
-            })
+            hasHorizontalScrollbar ? (
+                horizontalScrollbar_
+                | Apply(&WScrollbar::SetThickness, horizontalThickness)
+                | Apply(&WScrollbar::SetTint, horizontalColor)
+                | Apply(&WScrollbar::SetOnScroll, [this](f32 delta) {
+                    Check(bounds_, Throw, "bounds_ is null");
+                    Check(horizontalScrollbar_, Throw, "horizontalScrollbar_ is null");
+                    delta *= bounds_->GetContentSize().x / horizontalScrollbar_->GetSize().x;
+                    Scroll({ delta, 0.0f });
+                })
+            ) : (
+                nullptr
+            )
         )
     );
 }
@@ -84,11 +95,20 @@ void WScrollable::OnDisplayed()
     Check(horizontalScrollbar_, Throw, "horizontalScrollbar_ is null");
     Check(verticalScrollbar_, Throw, "verticalScrollbar_ is null");
 
+    // We cache maxScroll a first time to avoid calling GetDesiredSize() twice
+    auto maxScroll{ GetMaxScroll() };
+
     horizontalScrollbar_->SetScrollableSize(bounds_->GetContentSize().x);
-    horizontalScrollbar_->SetScrollRatio(Clamp(offset_->GetOffset().x / GetMaxScroll().x));
+    horizontalScrollbar_->SetScrollRatio(Clamp(offset_->GetOffset().x / maxScroll.x));
 
     verticalScrollbar_->SetScrollableSize(bounds_->GetContentSize().y);
-    verticalScrollbar_->SetScrollRatio(Clamp(offset_->GetOffset().y / GetMaxScroll().y));
+    verticalScrollbar_->SetScrollRatio(Clamp(offset_->GetOffset().y / maxScroll.y));
+
+    // We cache maxScroll a second time because the calls above have changed the result of GetDesiredSize()
+    maxScroll = GetMaxScroll();
+
+    horizontalScrollbar_->SetIsVisible(maxScroll.x < 0.0f);
+    verticalScrollbar_->SetIsVisible(maxScroll.y < 0.0f);
 }
 
 void WScrollable::OnStyleChanged()

@@ -1,4 +1,6 @@
 set(CLASS_PUBLIC_HEADERS
+    "Public/CoreWidgets/Scrollable/HorizontalScrollableStyle.h"
+    "Public/CoreWidgets/Scrollable/VerticalScrollableStyle.h"
     "Public/CoreWidgets/Infinite/Infinite.h"
     "Public/CoreWidgets/Scrollable/ScrollableStyle.h"
     "Public/WidgetContainer/WidgetContainer.h"
@@ -38,6 +40,8 @@ set(CLASS_PRIVATE_HEADERS
 )
 
 set(CLASS_SOURCES
+    "Private/CoreWidgets/Scrollable/HorizontalScrollableStyle.cpp"
+    "Private/CoreWidgets/Scrollable/VerticalScrollableStyle.cpp"
     "Private/CoreWidgets/Scrollable/HorizontalScrollbar.cpp"
     "Private/CoreWidgets/Scrollable/VerticalScrollbar.cpp"
     "Private/CoreWidgets/Scrollable/Scrollbar.cpp"

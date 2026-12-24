@@ -27,7 +27,11 @@ auto WScrollbar::Build() -> WidgetPtr
                 | Apply(&WButton::SetTint, Colors::White.WithAlpha(0.02f))
                 | Apply(&WButton::SetCursorStyle, ECursorStyle::Arrow)
                 | Apply(&WButton::SetOnPressed, [this](WButton::InputEvent const& event) {
+                    Check(Box, Throw, "Box is null");
+                    Check(Offset, Throw, "Offset is null");
+
                     auto const offset{ event.position - Offset->GetPosition() - Offset->GetOffset() - Box->GetSize() / 2.0f };
+
                     if (onScroll_)
                     {
                         onScroll_(GetScrollDelta(offset));

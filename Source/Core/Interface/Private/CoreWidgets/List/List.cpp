@@ -1,7 +1,8 @@
 #include "CoreWidgets/List/List.h"
 
-#include "ListBody/ListBody.h"
+#include "CoreWidgets/Scrollable/VerticalScrollableStyle.h"
 #include "core_widgets.h"
+#include "ListBody/ListBody.h"
 
 WList::WList()
 {
@@ -15,12 +16,13 @@ WList::~WList()
     Delete(body_);
 }
 
-WidgetPtr WList::Build()
+auto WList::Build() -> WidgetPtr
 {
 	return (
 		UCreate<WCrop>{}()
 		| (
 			scrollable_
+			| Apply(&WScrollable::SetStyleClass, KVerticalScrollableStyle_Class::Get())
 			| Apply(&WScrollable::SetAxis, EAxis::Vertical)
 			| (
 				body_

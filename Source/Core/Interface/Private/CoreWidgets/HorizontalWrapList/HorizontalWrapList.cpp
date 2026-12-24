@@ -1,7 +1,8 @@
 #include "CoreWidgets/HorizontalWrapList/HorizontalWrapList.h"
 
-#include "HorizontalWrapListBody/HorizontalWrapListBody.h"
+#include "CoreWidgets/Scrollable/VerticalScrollableStyle.h"
 #include "core_widgets.h"
+#include "HorizontalWrapListBody/HorizontalWrapListBody.h"
 
 WHorizontalWrapList::WHorizontalWrapList()
 {
@@ -21,6 +22,7 @@ auto WHorizontalWrapList::Build() -> WidgetPtr
 		UCreate<WCrop>{}()
 		| (
 			scrollable_
+			| Apply(&WScrollable::SetStyleClass, KVerticalScrollableStyle_Class::Get())
 			| Apply(&WScrollable::SetAxis, EAxis::Vertical)
 			| (
 				body_

@@ -48,7 +48,9 @@
                 "Public/CoreWidgets/Infinite/Infinite.h",
                 "Private/CoreWidgets/Scrollable/Scrollbar.h",
                 "Private/CoreWidgets/Scrollable/VerticalScrollbar.h",
-                "Private/CoreWidgets/Scrollable/HorizontalScrollbar.h"
+                "Private/CoreWidgets/Scrollable/HorizontalScrollbar.h",
+                "Public/CoreWidgets/Scrollable/VerticalScrollableStyle.h",
+                "Public/CoreWidgets/Scrollable/HorizontalScrollableStyle.h"
             ]
         },
         {
