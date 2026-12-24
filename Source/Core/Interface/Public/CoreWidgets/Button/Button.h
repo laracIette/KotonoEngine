@@ -21,6 +21,7 @@ public:
 
     struct InputEvent
     {
+        glm::vec2 position;
         EModifier modifier;
     };
 

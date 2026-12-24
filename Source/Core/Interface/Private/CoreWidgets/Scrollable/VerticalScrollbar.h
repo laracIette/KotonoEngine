@@ -10,7 +10,7 @@ class WVerticalScrollbar final : public WScrollbar
 
 protected:
     auto GetWrapAxis() const -> EAxis override;
-    auto GetScrollDeltaAxis(glm::vec2 const& delta) const -> f32 override;
+    auto GetScrollDelta(glm::vec2 const& delta) const -> f32 override;
     auto GetBoxThickness() const -> f32 override;
     auto GetBoxLength() const -> f32 override;
     auto GetOffset() const -> f32 override;

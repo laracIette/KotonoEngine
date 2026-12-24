@@ -101,7 +101,7 @@ auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier mo
 
 		if (onPressed_)
 		{
-			onPressed_({ modifier });
+			onPressed_({ cursorPosition_, modifier });
 		}
 
 		if (isActivatable_)
@@ -137,7 +137,7 @@ auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier mo
 
 		if (onReleased_)
 		{
-			onReleased_({ modifier });
+			onReleased_({ cursorPosition_, modifier });
 		}
 
 		if (!GetIsFocused())
@@ -147,7 +147,7 @@ auto WButton::OnMouseButton(EButton button, EInputState inputState, EModifier mo
 		
 		if (onClicked_)
 		{
-			onClicked_({ modifier });
+			onClicked_({ cursorPosition_, modifier });
 		}
 
 		return INPUT_HANDLED;

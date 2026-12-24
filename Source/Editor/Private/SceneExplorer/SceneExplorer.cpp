@@ -8,17 +8,13 @@
 auto WSceneExplorer::Build() -> WidgetPtr
 {
 	return (
-		UCreate<WPadding>{}()
-		| Apply(&WPadding::SetPadding, UPadding::All(5.0f))
+		itemList_ = UCreate<WSelectableList>{ "Scene Explorer Item List" }()
+		| Apply(&WSelectableList::SetContainer, (
+			UCreate<WList>{}()
+			| Apply(&WList::SetSpacing, 2.0f)
+		))
 		| (
-			itemList_ = UCreate<WSelectableList>{ "Scene Explorer Item List" }()
-			| Apply(&WSelectableList::SetContainer, (
-			    UCreate<WList>{}()
-			    | Apply(&WList::SetSpacing, 2.0f)
-			))
-			| (
-				MakeItems(GetScene()->GetSceneObjects())
-			)
+			MakeItems(GetScene()->GetSceneObjects())
 		)
 	);
 }

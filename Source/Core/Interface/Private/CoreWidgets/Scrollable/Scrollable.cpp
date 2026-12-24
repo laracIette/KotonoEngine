@@ -105,7 +105,6 @@ void WScrollable::OnStyleChanged()
 auto WScrollable::OnMouseScroll(glm::vec2 const& delta) -> b8
 {
 	Scroll(delta * 10.0f);
-
 	return INPUT_HANDLED;
 }
 

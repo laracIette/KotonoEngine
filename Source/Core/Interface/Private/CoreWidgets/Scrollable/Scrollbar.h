@@ -28,7 +28,7 @@ public:
 
 protected:
     virtual auto GetWrapAxis() const -> EAxis = 0;
-    virtual auto GetScrollDeltaAxis(glm::vec2 const& delta) const -> f32 = 0;
+    virtual auto GetScrollDelta(glm::vec2 const& delta) const -> f32 = 0;
     virtual auto GetBoxThickness() const -> f32 = 0;
     virtual auto GetBoxLength() const -> f32 = 0;
     virtual auto GetOffset() const -> f32 = 0;

@@ -84,18 +84,14 @@ auto WAssetExplorer::Build() -> WidgetPtr
 				| Apply(&WColor::SetColor, Colors::White.WithValue(0.05f))
 			)
 			| (
-				UCreate<WPadding>{ "Item List Padding" }()
-				| Apply(&WPadding::SetPadding, UPadding::All(8.0f))
+				itemList_ = UCreate<WSelectableList>{}()
+				| Apply(&WSelectableList::SetContainer, (
+				    UCreate<WHorizontalWrapList>{ "Item List" }()
+                    | Apply(&WHorizontalWrapList::SetItemSpacing, 10.0f)
+                    | Apply(&WHorizontalWrapList::SetRowSpacing, 10.0f)
+				))
 				| (
-				    itemList_ = UCreate<WSelectableList>{}()
-				    | Apply(&WSelectableList::SetContainer, (
-				        UCreate<WHorizontalWrapList>{ "Item List" }()
-                        | Apply(&WHorizontalWrapList::SetItemSpacing, 10.0f)
-                        | Apply(&WHorizontalWrapList::SetRowSpacing, 10.0f)
-				    ))
-					| (
-						MakeItems()
-					)
+					MakeItems()
 				)
 			)
 		)

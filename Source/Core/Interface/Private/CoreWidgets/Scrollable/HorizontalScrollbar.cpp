@@ -8,7 +8,7 @@ auto WHorizontalScrollbar::GetWrapAxis() const -> EAxis
     return EAxis::Vertical;
 }
 
-auto WHorizontalScrollbar::GetScrollDeltaAxis(glm::vec2 const& delta) const -> f32
+auto WHorizontalScrollbar::GetScrollDelta(glm::vec2 const& delta) const -> f32
 {
     return -delta.x;
 }

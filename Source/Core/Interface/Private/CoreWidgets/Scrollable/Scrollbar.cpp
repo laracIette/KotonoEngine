@@ -24,10 +24,14 @@ auto WScrollbar::Build() -> WidgetPtr
             UCreate<WStack>{}()
             | (
                 UCreate<WButton>{}()
-                | Apply(&WButton::SetTint, Colors::Transparent)
+                | Apply(&WButton::SetTint, Colors::White.WithAlpha(0.02f))
                 | Apply(&WButton::SetCursorStyle, ECursorStyle::Arrow)
-                | Apply(&WButton::SetOnPressed, [](WButton::InputEvent const&) {
-
+                | Apply(&WButton::SetOnPressed, [this](WButton::InputEvent const& event) {
+                    auto const offset{ event.position - Offset->GetPosition() - Offset->GetOffset() - Box->GetSize() / 2.0f };
+                    if (onScroll_)
+                    {
+                        onScroll_(GetScrollDelta(offset));
+                    }
                 })
             )
             | (
@@ -36,11 +40,10 @@ auto WScrollbar::Build() -> WidgetPtr
                     Box
                     | (
                         UCreate<WButton>{}()
-                        | Apply(&WButton::SetTint, UColor::FromHex(0xAAAAFFFF))
                         | Apply(&WButton::SetOnDrag, [this](WButton::DragEvent const& event) {
                             if (onScroll_)
                             {
-                                onScroll_(GetScrollDeltaAxis(event.delta));
+                                onScroll_(GetScrollDelta(event.delta));
                             }
                         })
                     )
